@@ -2,7 +2,9 @@
 
 An interactive command-line application for Ubuntu to instantly generate WiFi names (SSIDs) and passwords based on Emojis. Features an interactive terminal interface, QR code display, clipboard integration, network history, and auto-joining using `nmcli`.
 
-This is an Ubuntu CLI port of [EmojiWifi (macOS)](https://github.com/dparksports/emoji-wifi-mac).
+This is an Ubuntu CLI port of [EmojiWifi (macOS)](../mac). It lives in the
+same monorepo as the macOS and Windows apps, sharing their emoji catalog
+(1,364 emojis) and behavioral spec — see [the repo root](../README.md).
 
 ![emoji-wifi-cli overview](infographic_overview.png)
 

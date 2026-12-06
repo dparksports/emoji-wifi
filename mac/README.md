@@ -10,7 +10,7 @@ Generate, scan, and join — in one native macOS app.
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)
-![Release](https://img.shields.io/github/v/release/dparksports/emoji-wifi-mac)
+![Release](https://img.shields.io/github/v/release/dparksports/emoji-wifi)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
 
 <img src="docs/hero.svg" alt="EmojiWifi hero — an emoji SSID 🍕🚀🌌 next to a scannable QR code" width="880"/>
@@ -68,9 +68,9 @@ EmojiWifi's scanner.
 
 ## ⬇️ Download & Install
 
-**[Download the latest EmojiWifi DMG](https://github.com/dparksports/emoji-wifi-mac/releases/latest/download/EmojiWifi.dmg)**
-(or the [zip](https://github.com/dparksports/emoji-wifi-mac/releases/latest/download/EmojiWifi.zip),
-with [SHA-256 checksums](https://github.com/dparksports/emoji-wifi-mac/releases/latest) for both)
+**[Download the latest EmojiWifi DMG](../releases/latest/download/EmojiWifi.dmg)**
+(or the [zip](../releases/latest/download/EmojiWifi.zip),
+with [SHA-256 checksums](../releases/latest) for both)
 
 1. Open the DMG and drag `EmojiWifi.app` into your `/Applications` folder.
 2. **First launch — one honest note:** the app is *ad-hoc signed*, so macOS
@@ -92,9 +92,9 @@ Built with SwiftUI and Swift Package Manager — no Xcode project required.
 (`xcode-select --install`) with a Swift 6 toolchain.
 
 ```bash
-git clone https://github.com/dparksports/emoji-wifi-mac.git
-cd emoji-wifi-mac
-swift test          # run the unit tests
+git clone https://github.com/dparksports/emoji-wifi.git
+cd emoji-wifi/mac
+swift test          # run the unit tests (incl. shared core/vectors conformance)
 ./build-app.sh      # build + bundle + ad-hoc sign
 open EmojiWifi.app
 ```
@@ -110,45 +110,57 @@ resource bundle, icon, `Info.plist`), and ad-hoc signs it.
 
 ## 🗂️ Project Layout
 
+This app lives in `mac/` of the shared EmojiWifi monorepo:
+
 ```
-emoji-wifi-mac/
-├── Sources/EmojiWifi/
-│   ├── ContentView.swift      # App entry point, sidebar tabs, generate view
-│   ├── Views.swift            # Camera scanner, image import, UI components
-│   ├── EmojiPickerView.swift  # Category/search picker with used-emoji dimming
-│   ├── EmojiGenerator.swift   # Catalog loading, name generation, used tracking
-│   ├── WiFiQRPayload.swift    # Escaped WIFI: QR payload build/parse
-│   ├── Models.swift           # Password gen, QR gen, WiFi joiner, history
-│   ├── EmojiCatalog.json      # 1,364 emoji (Unicode 14.0, filtered)
-│   ├── single.csv             # 533 emoji → description fallback dataset
-│   └── combos.csv             # 70 curated emoji combinations
-├── Tests/EmojiWifiTests/      # Payload escaping, passwords, catalog, history
-├── .github/workflows/         # CI (test + bundle check) and release (DMG + zip)
-├── build-app.sh               # Build + bundle + sign script (./build-app.sh --dmg for a DMG)
-├── EmojiWifi.icns             # App icon
-└── docs/                      # Infographics used in this README
+emoji-wifi/
+├── catalog/                    # SHARED: canonical emoji catalog + combos
+│   ├── EmojiCatalog.json       #   1,364 emoji (Unicode 14.0, filtered)
+│   ├── combos.csv              #   70 curated emoji combinations
+│   └── tools/                  #   generator + sync/drift-check scripts
+├── core/                       # SHARED: behavioral spec + test vectors
+│   ├── spec.md
+│   └── vectors/wifi-payload.json
+├── mac/                        # ← this app
+│   ├── Sources/EmojiWifi/
+│   │   ├── ContentView.swift      # App entry point, sidebar tabs, generate view
+│   │   ├── Views.swift            # Camera scanner, image import, UI components
+│   │   ├── EmojiPickerView.swift  # Category/search picker with used-emoji dimming
+│   │   ├── EmojiGenerator.swift   # Catalog loading, name generation, used tracking
+│   │   ├── WiFiQRPayload.swift    # Escaped WIFI: QR payload build/parse
+│   │   ├── Models.swift           # Password gen, QR gen, WiFi joiner, history
+│   │   ├── EmojiCatalog.json      # synced byte-copy of catalog/EmojiCatalog.json
+│   │   ├── single.csv             # emoji → description fallback dataset
+│   │   └── combos.csv             # synced byte-copy of catalog/combos.csv
+│   ├── Tests/EmojiWifiTests/   # Payload escaping (incl. shared vectors), passwords, catalog, history
+│   ├── build-app.sh            # Build + bundle + sign script (./build-app.sh --dmg for a DMG)
+│   ├── EmojiWifi.icns          # App icon
+│   └── docs/                   # Infographics used in this README
+├── windows/                    # 🪟 WPF app (same catalog, same payload spec)
+├── ubuntu/                     # 🐧 terminal CLI (same catalog)
+└── .github/workflows/          # unified CI + release for all three
 ```
 
 The emoji catalog is generated from Unicode's official `emoji-test.txt` by
-`tools/generate_emoji_catalog.py` in the
-[Windows repo](https://github.com/dparksports/emoji-wifi-windows) — both apps
-share the exact same filtered catalog.
+`catalog/tools/generate_emoji_catalog.py` and synced to every app by
+`catalog/tools/sync_catalog.py` — all three apps share the exact same
+filtered catalog, and CI fails if the copies drift.
 
 ## 🌍 The EmojiWifi family
 
 EmojiWifi exists on three platforms, kept consistent on purpose:
 
-| | 🍎 Mac | 🪟 [Windows](https://github.com/dparksports/emoji-wifi-windows) | 🐧 [Ubuntu](https://github.com/dparksports/emoji-wifi-ubuntu) |
+| | 🍎 Mac | 🪟 [Windows](../windows) | 🐧 [Ubuntu](../ubuntu) |
 |---|---|---|---|
-| Emoji pool | 1,364 | 1,364 | smaller set |
+| Emoji pool | 1,364 | 1,364 | 1,364 |
 | Categories + search picker | ✅ | ✅ | — |
 | Used-emoji dimming / skip-used | ✅ | ✅ | — |
 | Themed combinations | ✅ | ✅ | — |
 | Strong passwords (8–63, class-guaranteed) | ✅ | ✅ | ✅ |
 | Escaped WiFi QR payloads | ✅ | ✅ | — |
-| Scan: image import | ✅ | ✅ | — |
+| Scan: image import | ✅ | ✅ | ✅ |
 | Scan: live camera | ✅ | — | — |
-| **Auto Join network** | ✅ | — | — |
+| **Auto Join network** | ✅ | — | ✅ |
 | Offline, no telemetry | ✅ | ✅ | ✅ |
 | Install size | ~5 MB | ~70 MB | tiny |
 

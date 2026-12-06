@@ -11,7 +11,7 @@ network.
 ## Reporting a vulnerability
 
 Please report privately via
-[GitHub security advisories](https://github.com/dparksports/emoji-wifi-mac/security/advisories/new)
+[GitHub security advisories](../../security/advisories/new)
 — not in public issues. Include reproduction steps and affected versions.
 You'll get an acknowledgement within a few days.
 

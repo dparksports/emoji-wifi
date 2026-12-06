@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to the EmojiWifi monorepo will be documented in this
+file. Per-app history lives in `mac/CHANGELOG.md` and
+`windows/CHANGELOG.md` (the Ubuntu CLI has no separate changelog).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions are date-based (`YYYY.M.D`).
+
+## [Unreleased]
+
+### Changed
+- **Combined the three EmojiWifi repos** (`emoji-wifi-mac`,
+  `emoji-wifi-windows`, `emoji-wifi-ubuntu`) into one monorepo with
+  `git subtree`, preserving each repo's full commit history under `mac/`,
+  `windows/`, and `ubuntu/`.
+- The emoji catalog is now shared at `catalog/EmojiCatalog.json` with a
+  sync/drift-check script (`catalog/tools/sync_catalog.py`); CI fails when
+  per-app copies diverge.
+- The Ubuntu CLI's curated singles list grew from 229 to the full
+  1,364-emoji catalog, regenerated from `catalog/EmojiCatalog.json` in the
+  CSV dialect its loader parses.
+- New `core/` directory: the shared behavioral spec plus
+  `vectors/wifi-payload.json`, a common test-vector set now consumed by both
+  the Swift (`WiFiQRPayloadConformanceTests`) and C#
+  (`WifiQrPayloadConformanceTests`) suites, keeping the two QR-payload
+  implementations provably identical.
+- Unified CI (catalog drift check + macOS/Windows/Ubuntu jobs) and a unified
+  release workflow: one `v*` tag publishes all three artifacts to a single
+  GitHub release. The per-app workflows were removed.
+- Root README documents the monorepo layout, per-platform development, and
+  the release process; per-app READMEs now cross-link with relative paths.

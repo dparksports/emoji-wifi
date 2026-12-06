@@ -56,10 +56,10 @@ Full history in the [CHANGELOG](CHANGELOG.md).
 
 ## 📥 Get it (free, ~1 minute)
 
-1. **Download** the zip from the [latest release](https://github.com/dparksports/emoji-wifi-windows/releases/latest). It's about **70 MB** — that's the app carrying its own engine inside, so you never have to install anything else (no ".NET", no runtimes, nothing).
+1. **Download** the zip from the [latest release](../releases/latest). It's about **70 MB** — that's the app carrying its own engine inside, so you never have to install anything else (no ".NET", no runtimes, nothing).
 2. **Unzip it** — right-click the file → *Extract All*.
 3. **Double-click `EmojiWifiWindows.exe`**. That's the whole install — nothing else gets added to your computer.
-4. First time? Windows may show a blue "Windows protected your PC" screen because we're a small free app without an expensive Microsoft certificate. Click **More info → Run anyway**. Our code is open — anyone can read it [right here](https://github.com/dparksports/emoji-wifi-windows).
+4. First time? Windows may show a blue "Windows protected your PC" screen because we're a small free app without an expensive Microsoft certificate. Click **More info → Run anyway**. Our code is open — anyone can read it [right here](..).
 
 > The first launch takes a few extra seconds (the app unpacks its engine once). After that it opens instantly.
 
@@ -87,10 +87,10 @@ Nowhere. The app works fully offline — no account, no sign-up, no tracking, no
 Nothing. Free and open source (Apache 2.0 license).
 
 **Windows only?**
-Windows 10 or 11 here — but EmojiWifi is a family: grab the [Mac version](https://github.com/dparksports/emoji-wifi-mac) (native SwiftUI, with camera scanning and auto-join) or the [Ubuntu terminal version](https://github.com/dparksports/emoji-wifi-ubuntu). All three share the same emoji catalog and honest, offline design.
+Windows 10 or 11 here — but EmojiWifi is a family: grab the [Mac version](../mac) (native SwiftUI, with camera scanning and auto-join) or the [Ubuntu terminal version](../ubuntu). All three share the same emoji catalog and honest, offline design.
 
 ---
 
 *Made for everyone whose WiFi deserves a better name.* 😊
 
-**For developers:** built with .NET 8 + WPF in C#, tests and CI included — see [CHANGELOG.md](CHANGELOG.md) and the [source](https://github.com/dparksports/emoji-wifi-windows). The emoji catalog is generated from Unicode's official `emoji-test.txt` by `tools/generate_emoji_catalog.py`. Licensed under [Apache 2.0](LICENSE).
+**For developers:** built with .NET 8 + WPF in C#, tests and CI included — see [CHANGELOG.md](CHANGELOG.md) and the [source](.). The emoji catalog is generated from Unicode's official `emoji-test.txt` by `catalog/tools/generate_emoji_catalog.py` and synced here by `catalog/tools/sync_catalog.py`. Licensed under [Apache 2.0](LICENSE).
