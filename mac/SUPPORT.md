@@ -56,7 +56,7 @@ name and password back out of it.
 
 ## Reporting a bug
 
-[Open an issue](https://github.com/dparksports/emoji-wifi-mac/issues/new/choose)
+[Open an issue](../../issues/new/choose)
 with: app version (bottom of the sidebar), macOS version, chip (Apple
 Silicon/Intel), and how you installed the app. Please don't paste real
 passwords — replace them with `••••`.
@@ -64,10 +64,10 @@ passwords — replace them with `••••`.
 ## Security
 
 Found something security-relevant? Please use
-[GitHub security advisories](https://github.com/dparksports/emoji-wifi-mac/security/advisories/new)
+[GitHub security advisories](../../security/advisories/new)
 rather than a public issue. See [SECURITY.md](SECURITY.md).
 
 ## EmojiWifi family
 
-- 🪟 [EmojiWifi for Windows](https://github.com/dparksports/emoji-wifi-windows)
-- 🐧 [EmojiWifi for Ubuntu](https://github.com/dparksports/emoji-wifi-ubuntu)
+- 🪟 [EmojiWifi for Windows](../windows)
+- 🐧 [EmojiWifi for Ubuntu](../ubuntu)
