@@ -6,6 +6,12 @@ file. Per-app history lives in `mac/CHANGELOG.md` and
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are date-based (`YYYY.M.D`).
 
+## [2026.12.6] — first unified release (tag `v2026.12.6`)
+
+All three apps ship from one release page: `EmojiWifi.dmg`/`.zip` (macOS),
+`EmojiWifiWindows_v2026.12.6_Clean.zip` (Windows), `emoji-wifi-cli_v2026.12.6.zip`
+(Ubuntu) — each with a SHA-256 checksum.
+
 ## [Unreleased]
 
 ### Changed
