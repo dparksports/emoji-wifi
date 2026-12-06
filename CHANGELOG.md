@@ -6,6 +6,22 @@ file. Per-app history lives in `mac/CHANGELOG.md` and
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are date-based (`YYYY.M.D`).
 
+## [2026.12.7] — tag `v2026.12.7` (same-day follow-up to 2026.12.6)
+
+### Added
+- **mac: hand-edit the WiFi name and password** — pencil buttons on the
+  network name and password cards open an editor: any SSID with live
+  32-byte UTF-8 validation (an emoji costs ~4 bytes), and any password
+  with a show/hide toggle, the 8–63-character rule, and a non-blocking
+  caution when it contains the QR-escape set `\ ; , : "`. Saving updates
+  the QR code immediately and lands in history with an "edited" badge.
+
+### Changed
+- **mac: generated passwords drop `: . , ;`** — parity with the Windows
+  2026.10.24 fix (some phone readers display QR escape backslashes
+  literally); both platforms now share the identical 22-symbol pool and a
+  spec-conformance test pins it.
+
 ## [2026.12.6] — first unified release (tag `v2026.12.6`)
 
 All three apps ship from one release page: `EmojiWifi.dmg`/`.zip` (macOS),
@@ -13,18 +29,6 @@ All three apps ship from one release page: `EmojiWifi.dmg`/`.zip` (macOS),
 (Ubuntu) — each with a SHA-256 checksum.
 
 ## [Unreleased]
-
-### Added
-- **mac: hand-edit the WiFi name and password** — pencil buttons open an
-  editor with live 32-byte SSID validation, a show/hide password field,
-  and a caution when a typed password contains the QR-escape set
-  `\ ; , : "`. Edits refresh the QR code and land in history.
-
-### Changed
-- **mac: generated passwords drop `: . , ;`** — parity with the Windows
-  2026.10.24 fix (some phone readers display QR escape backslashes
-  literally); both platforms now share the identical 22-symbol pool and a
-  spec-conformance test pins it.
 
 ### Changed
 - **Combined the three EmojiWifi repos** (`emoji-wifi-mac`,
