@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  catalog:
+    name: Catalog consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check per-app catalog copies match catalog/
+        run: python3 -I catalog/tools/sync_catalog.py --check
+
+  macos:
+    name: macOS — test & build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run unit tests (includes shared core/vectors conformance)
+        working-directory: mac
+        run: swift test
+
+      - name: Build release app bundle
+        working-directory: mac
+        run: ./build-app.sh
+
+      - name: Verify bundle contents
+        working-directory: mac
+        run: |
+          test -x EmojiWifi.app/Contents/MacOS/EmojiWifi
+          test -f EmojiWifi.app/Contents/Resources/EmojiWifi_EmojiWifi.bundle/EmojiCatalog.json
+          test -f EmojiWifi.app/Contents/Resources/EmojiWifi.icns
+          codesign --verify --deep --strict EmojiWifi.app
+
+      - name: Zip bundle for artifact
+        working-directory: mac
+        run: ditto -c -k --keepParent EmojiWifi.app EmojiWifi-ci.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EmojiWifi.app
+          path: mac/EmojiWifi-ci.zip
+
+  windows:
+    name: Windows — test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test (includes shared core/vectors conformance)
+        run: dotnet test windows/EmojiWifiWindows.sln --configuration Release
+
+  ubuntu:
+    name: Ubuntu CLI — checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Byte-compile the CLI
+        run: python3 -m py_compile ubuntu/emoji_wifi_cli.py
+
+      - name: Validate CSV data files
+        run: |
+          python3 -I -c "
+          import csv
+          singles = list(csv.reader(open('ubuntu/single.csv', encoding='utf-8')))
+          combos = list(csv.reader(open('ubuntu/combos.csv', encoding='utf-8')))
+          assert singles[0] == ['Emoji', 'Description'], singles[0]
+          assert combos[0] == ['Name', 'Emojis'], combos[0]
+          assert len(singles) > 1000, f'catalog pool shrank: {len(singles)-1}'
+          assert len(combos) > 50, f'combos shrank: {len(combos)-1}'
+          print(f'{len(singles)-1} singles, {len(combos)-1} combos OK')
+          "
