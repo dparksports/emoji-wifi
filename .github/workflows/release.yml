@@ -23,6 +23,15 @@ jobs:
         working-directory: mac
         run: ./build-app.sh
 
+      # build-app.sh normalizes flat SPM bundles to the loadable
+      # Contents/Resources layout and self-verifies — this guards the gate.
+      - name: Verify resource bundle is shippable
+        working-directory: mac
+        run: |
+          test -f EmojiWifi.app/Contents/Resources/EmojiWifi_EmojiWifi.bundle/Contents/Info.plist
+          test -f EmojiWifi.app/Contents/Resources/EmojiWifi_EmojiWifi.bundle/Contents/Resources/EmojiCatalog.json
+          codesign --verify --deep --strict EmojiWifi.app
+
       - name: Package zip + dmg with checksums
         working-directory: mac
         run: |

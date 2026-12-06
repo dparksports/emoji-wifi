@@ -30,6 +30,17 @@ All three apps ship from one release page: `EmojiWifi.dmg`/`.zip` (macOS),
 
 ## [Unreleased]
 
+### Fixed
+- **mac: startup crash in cloud-built downloads** — newer SwiftPM on the
+  release runners ships resource bundles in a flat, Info.plist-less layout
+  that `Bundle(path:)` cannot load, so `Bundle.module` hit its fatalError
+  at launch (EXC_BREAKPOINT) and every downloaded 2026.12.6/2026.12.7 mac
+  build crashed before the UI appeared. `build-app.sh` now normalizes the
+  bundle to the loadable `Contents/Resources` layout and self-verifies it;
+  CI and the release workflow gate on that layout; and a new
+  `ResourceLocator` replaces direct `Bundle.module` access so a malformed
+  bundle degrades to fallback data instead of crashing.
+
 ### Changed
 - **Combined the three EmojiWifi repos** (`emoji-wifi-mac`,
   `emoji-wifi-windows`, `emoji-wifi-ubuntu`) into one monorepo with
