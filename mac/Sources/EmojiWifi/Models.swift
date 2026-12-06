@@ -8,7 +8,9 @@ class PasswordGenerator {
     private static let lowerCase = "abcdefghijklmnopqrstuvwxyz"
     private static let upperCase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     private static let digits = "0123456789"
-    private static let special = "!@#$%^&*()_+-=[]{}|:.,<>?;"
+    // No \ ; , : " — the WIFI: QR payload escapes those, and readers that
+    // don't unescape display the backslash literally (Windows parity, 2026.10.24).
+    private static let special = "!@#$%^&*()_+-=[]{}|.<>?"
 
     /// Mirrors the Windows app: length clamped to 8–63, at least one
     /// character from every selected class, rest from the union, shuffled.
@@ -28,6 +30,58 @@ class PasswordGenerator {
         }
         chars.shuffle()
         return String(chars)
+    }
+}
+
+// MARK: - Credential Validation
+/// Rules shared with the Windows app via core/spec.md: SSIDs are limited to
+/// 32 octets (UTF-8 bytes — an emoji costs ~4); WPA passwords are 8–63
+/// characters; passwords containing the QR escape set (\ ; , : ") are
+/// allowed by hand-entry but flagged, since some phone readers display the
+/// payload's backslash escapes literally.
+enum CredentialValidator {
+    static let maxSSIDBytes = 32
+    static let maxPasswordLength = 63
+    static let qrEscapableCharacters: Set<Character> = ["\\", ";", ",", ":", "\""]
+
+    static func ssidBytes(_ ssid: String) -> Int { ssid.utf8.count }
+
+    static func isSSIDValid(_ ssid: String) -> Bool {
+        !ssid.isEmpty && ssidBytes(ssid) <= maxSSIDBytes
+    }
+
+    /// Blocking problem for an SSID, or nil when it can be saved.
+    static func ssidMessage(_ ssid: String) -> String? {
+        if ssid.isEmpty { return "WiFi name can't be empty." }
+        let bytes = ssidBytes(ssid)
+        if bytes > maxSSIDBytes {
+            return "Too long: \(bytes) of \(maxSSIDBytes) bytes. Routers drop SSIDs over 32 bytes — remove some characters (each emoji is ~4 bytes)."
+        }
+        return nil
+    }
+
+    static func isPasswordValid(_ password: String) -> Bool {
+        !password.isEmpty && password.count <= maxPasswordLength
+    }
+
+    /// Blocking problem for a hand-entered password, or nil when it can be saved.
+    static func passwordMessage(_ password: String) -> String? {
+        if password.isEmpty { return "Password can't be empty." }
+        if password.count > maxPasswordLength {
+            return "Too long: WPA passwords are at most \(maxPasswordLength) characters."
+        }
+        return nil
+    }
+
+    /// Non-blocking caution for a hand-entered password, or nil.
+    static func passwordWarning(_ password: String) -> String? {
+        if password.contains(where: { qrEscapableCharacters.contains($0) }) {
+            return "Contains \\ ; , : \" — the QR payload escapes these, but some phone readers display the escapes literally."
+        }
+        if password.count < 8 {
+            return "Shorter than 8 characters is below the WPA2/WPA3 minimum; most routers will reject it."
+        }
+        return nil
     }
 }
 

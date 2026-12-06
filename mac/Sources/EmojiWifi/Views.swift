@@ -227,10 +227,21 @@ struct NavigationButton: View {
 }
 
 struct ResultCard: View {
-    let title: String; let content: String; let description: String; let color: Color; let actionTitle: String; let action: () -> Void
+    let title: String; let content: String; let description: String; let color: Color; let actionTitle: String
+    var editTitle: String? = nil
+    var onEdit: (() -> Void)? = nil
+    let action: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack { Text(title).font(.headline); Spacer(); Button(actionTitle, action: action).buttonStyle(.bordered).controlSize(.small) }
+            HStack {
+                Text(title).font(.headline)
+                Spacer()
+                if let onEdit, let editTitle {
+                    Button { onEdit() } label: { Image(systemName: "pencil") }
+                        .buttonStyle(.bordered).controlSize(.small).help(editTitle)
+                }
+                Button(actionTitle, action: action).buttonStyle(.bordered).controlSize(.small)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 Text(content).font(.system(.body, design: .monospaced)).padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 8).fill(color.opacity(0.1)).overlay(RoundedRectangle(cornerRadius: 8).stroke(color.opacity(0.3), lineWidth: 1)))
@@ -239,6 +250,93 @@ struct ResultCard: View {
         }
         .padding(20)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color(NSColor.controlBackgroundColor)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(NSColor.separatorColor), lineWidth: 1)))
+    }
+}
+
+// MARK: - Credential Edit Sheet
+/// Hand-entry for the network name or password, with the shared-spec rules
+/// from CredentialValidator surfaced live. Saving writes straight into
+/// ContentView's state; QR code, Join, and history react via onChange.
+struct CredentialEditSheet: View {
+    enum Field { case name, password }
+
+    let field: Field
+    let initialValue: String
+    let onSave: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var value = ""
+    @State private var showPassword = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack {
+                Text(field == .name ? "Edit WiFi Name" : "Edit WiFi Password")
+                    .font(.title2).fontWeight(.bold)
+                Spacer()
+                Button("Cancel") { dismiss() }.buttonStyle(.bordered)
+                Button("Save") {
+                    onSave(value)
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!isValid)
+            }.padding()
+
+            VStack(alignment: .leading, spacing: 8) {
+                if field == .name {
+                    TextField("WiFi name", text: $value)
+                        .font(.system(.title3, design: .monospaced))
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                } else {
+                    HStack(spacing: 8) {
+                        Group {
+                            if showPassword {
+                                TextField("Password", text: $value)
+                            } else {
+                                SecureField("Password", text: $value)
+                            }
+                        }
+                        .font(.system(.title3, design: .monospaced))
+                        .textFieldStyle(RoundedBorderTextFieldStyle())
+                        Button(showPassword ? "Hide" : "Show") { showPassword.toggle() }
+                            .buttonStyle(.bordered)
+                    }
+                }
+
+                if let error = errorMessage {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundColor(.red).font(.callout)
+                }
+                if let warning = warningMessage {
+                    Label(warning, systemImage: "exclamationmark.circle.fill")
+                        .foregroundColor(.orange).font(.callout)
+                }
+                if errorMessage == nil && warningMessage == nil {
+                    Text(field == .name
+                         ? "Up to \(CredentialValidator.maxSSIDBytes) bytes — each emoji counts as ~4."
+                         : "WPA passwords are 8–63 characters. You can also paste a password from your router.")
+                        .font(.caption).foregroundColor(.secondary)
+                }
+            }
+            .padding(.horizontal)
+
+            Spacer()
+        }
+        .padding(.vertical)
+        .frame(minWidth: 480, minHeight: 220)
+        .onAppear { value = initialValue }
+    }
+
+    private var isValid: Bool {
+        field == .name ? CredentialValidator.isSSIDValid(value) : CredentialValidator.isPasswordValid(value)
+    }
+
+    private var errorMessage: String? {
+        field == .name ? CredentialValidator.ssidMessage(value) : CredentialValidator.passwordMessage(value)
+    }
+
+    private var warningMessage: String? {
+        field == .name ? nil : CredentialValidator.passwordWarning(value)
     }
 }
 

@@ -3,6 +3,26 @@
 EmojiWifi for Mac switched to date-based versions (matching the Windows
 app) with this release. Earlier versions used semver: 2.0.0 → 2.1.1.
 
+## Unreleased
+
+### Added
+
+- **Edit the name and password by hand** — pencil buttons on the network
+  name and password cards open an editor: type any WiFi name (live 32-byte
+  SSID validation — an emoji costs ~4 bytes) or your own password
+  (show/hide toggle, 8–63-character rule, and a caution when it contains
+  the QR-escape set `\ ; , : "`). Saving updates the QR code immediately
+  and lands in history with an "edited" badge. Windows-parity with its
+  "Change WiFi Name" popup, plus password hand-entry neither app had.
+
+### Changed
+
+- Generated passwords no longer contain `: . , ;` — parity with the Windows
+  2026.10.24 fix, since some phone readers display the QR payload's escape
+  backslashes literally. Typed passwords are unaffected and still
+  round-trip through QR import correctly.
+- Sidebar version label now matches the built bundle version.
+
 ## 2026.10.19
 
 ### Fixed

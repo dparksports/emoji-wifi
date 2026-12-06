@@ -40,6 +40,10 @@ it into SSID and password instantly.
 - **Three name styles** — curated emoji combinations (70 built in, plus themed
   combos auto-generated per category), single emojis, or random-length
   strings, always within the 32-byte SSID limit every phone can display.
+- **Edit anything** — pencil icons on the name and password cards let you type
+  any WiFi name (live 32-byte validation) or your own password (show/hide,
+  8–63 rule, and a caution when it contains the QR-escape set `\ ; , : "`).
+  Saving updates the QR code instantly.
 - **Tunable passwords** — 8–63 characters with independent A-Z / a-z / 0-9 /
   `!@#` toggles, regenerated live as you adjust. Every selected character
   class is guaranteed to appear.
@@ -157,6 +161,7 @@ EmojiWifi exists on three platforms, kept consistent on purpose:
 | Used-emoji dimming / skip-used | ✅ | ✅ | — |
 | Themed combinations | ✅ | ✅ | — |
 | Strong passwords (8–63, class-guaranteed) | ✅ | ✅ | ✅ |
+| Edit name & password by hand | ✅ | name only | — |
 | Escaped WiFi QR payloads | ✅ | ✅ | — |
 | Scan: image import | ✅ | ✅ | ✅ |
 | Scan: live camera | ✅ | — | — |
