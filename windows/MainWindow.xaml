@@ -1,0 +1,726 @@
+﻿<Window x:Class="EmojiWifiWindows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:EmojiWifiWindows.ViewModels"
+        xmlns:models="clr-namespace:EmojiWifiWindows.Models"
+        xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+        mc:Ignorable="d"
+        Title="Emoji Wifi" Height="924" Width="950"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F3F3"
+        Icon="pack://application:,,,/app_icon.png">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        
+        <!-- Colors -->
+        <SolidColorBrush x:Key="AccentColor" Color="#007AFF"/>
+        <SolidColorBrush x:Key="SidebarBackground" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ContentBackground" Color="#F5F5F7"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#1D1D1F"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#86868B"/>
+
+        <!-- Text Styles -->
+        <Style TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+        </Style>
+
+        <!-- Sidebar Navigation RadioButton Style -->
+        <Style x:Key="NavButtonStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F5F5F5"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#E5F1FF"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentColor}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Button Style -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="5" ShadowDepth="2" Opacity="0.2" Color="#007AFF"/>
+                            </Border.Effect>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#0062CC"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#0051A8"/>
+                                <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Input Box Style -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#E0E0E0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentColor}"/>
+                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Card Style -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Margin" Value="0,10"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.05" Color="Black"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="{StaticResource ContentBackground}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource SidebarBackground}" BorderBrush="#E5E5E5" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- App Header -->
+                <StackPanel Grid.Row="0" Margin="24,30,24,20">
+                    <TextBlock Text="EmojiWifi" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                    <TextBlock Text="v2026.10.19 Windows" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="2,4,0,0"/>
+                </StackPanel>
+
+                <!-- Navigation -->
+                <StackPanel Grid.Row="1" Margin="12,0">
+                    <RadioButton x:Name="NavGenerate" Content="Generate WiFi" IsChecked="True" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="Generate"/>
+                    <RadioButton x:Name="NavPicker" Content="Emoji Picker" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="Picker"/>
+                    <RadioButton x:Name="NavOptions" Content="Password Options" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="Options"/>
+                    <RadioButton x:Name="NavCombinations" Content="View Combinations" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="Combinations"/>
+                    <RadioButton x:Name="NavImport" Content="Import QR Code" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="Import"/>
+                    <RadioButton x:Name="NavHistory" Content="History" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="History"/>
+                    <RadioButton x:Name="NavSettings" Content="Settings" GroupName="Nav" Style="{StaticResource NavButtonStyle}" Tag="Settings"/>
+                </StackPanel>
+
+                <!-- Current WiFi Status -->
+                <StackPanel Grid.Row="3" Margin="20,0,20,30">
+                    <TextBlock Text="Current WiFi" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="4,0,0,10"/>
+                    
+                    <Border Background="#F0F7FF" CornerRadius="8" Padding="12">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Network" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                                <ContentControl Visibility="{Binding GeneratedWifiName, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="Active" FontSize="10" Foreground="Green" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                </ContentControl>
+                            </Grid>
+                            
+                            <emoji:TextBlock Text="{Binding GeneratedWifiName}" FontFamily="Segoe UI Emoji" FontSize="16" Margin="0,4,0,8" TextTrimming="CharacterEllipsis"/>
+                            
+                            <Rectangle Height="1" Fill="#E0E8F0" Margin="0,0,0,8"/>
+                            
+                            <TextBlock Text="Password" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                            <TextBlock Text="••••••••••••" FontSize="12" Margin="0,2,0,0" Foreground="{StaticResource TextPrimary}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Content Area -->
+        <Border Grid.Column="1" Padding="40">
+            <Grid>
+                <!-- Generate View -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="450">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=NavGenerate}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <TextBlock Text="Generate WiFi" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+                    <Grid Margin="0,0,0,25">
+                         <Grid.ColumnDefinitions>
+                             <ColumnDefinition Width="*"/>
+                             <ColumnDefinition Width="Auto"/>
+                         </Grid.ColumnDefinitions>
+                         
+                         <StackPanel>
+                             <TextBlock Text="Style" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                             <ComboBox SelectedIndex="{Binding SelectedStyleIndex, Mode=TwoWay}" Padding="10,8" FontSize="14" BorderThickness="1" BorderBrush="#E0E0E0">
+                                  <ComboBoxItem Content="Single Emoji"/>
+                                  <ComboBoxItem Content="Emoji Combination"/>
+                                  <ComboBoxItem Content="Random Length"/>
+                                  <ComboBoxItem Content="Manual Entry"/>
+                             </ComboBox>
+                         </StackPanel>
+                    </Grid>
+
+                    <CheckBox Content="Skip emojis I've already used" IsChecked="{Binding PreferUnusedEmojis}" Margin="0,0,0,25"
+                              FontSize="13" Foreground="{StaticResource TextSecondary}"
+                              ToolTip="Random picks prefer emojis that don't appear in any of your past network names."/>
+
+                    <!-- Main Generated Result Card -->
+                    <Border Style="{StaticResource CardStyle}">
+                         <StackPanel>
+                             <!-- WiFi Name -->
+                             <StackPanel Margin="0,0,0,20">
+                                 <TextBlock Text="WiFi Name" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                                 <Grid>
+                                     <Grid.ColumnDefinitions>
+                                         <ColumnDefinition Width="*"/>
+                                         <ColumnDefinition Width="Auto"/>
+                                     </Grid.ColumnDefinitions>
+                                     
+                                     <!-- Read-only View -->
+                                     <emoji:TextBlock Text="{Binding GeneratedWifiName}" FontSize="32" VerticalAlignment="Center">
+                                         <emoji:TextBlock.Style>
+                                             <Style TargetType="emoji:TextBlock">
+                                                 <Setter Property="Visibility" Value="Visible"/>
+                                                 <Style.Triggers>
+                                                     <DataTrigger Binding="{Binding SelectedStyleIndex}" Value="3"> <!-- 3 is Manual -->
+                                                         <Setter Property="Visibility" Value="Collapsed"/>
+                                                     </DataTrigger>
+                                                 </Style.Triggers>
+                                             </Style>
+                                         </emoji:TextBlock.Style>
+                                     </emoji:TextBlock>
+                                     
+                                     <!-- Editable View -->
+                                     <TextBox Text="{Binding GeneratedWifiName, UpdateSourceTrigger=PropertyChanged}" FontSize="20" VerticalAlignment="Center">
+                                         <TextBox.Style>
+                                             <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                 <Setter Property="Visibility" Value="Collapsed"/>
+                                                 <Style.Triggers>
+                                                     <DataTrigger Binding="{Binding SelectedStyleIndex}" Value="3">
+                                                         <Setter Property="Visibility" Value="Visible"/>
+                                                     </DataTrigger>
+                                                 </Style.Triggers>
+                                             </Style>
+                                         </TextBox.Style>
+                                     </TextBox>
+
+                                     <Button Grid.Column="1" Command="{Binding CopyNameCommand}" Content="Copy" Padding="12,6" FontSize="12" Background="#F0F0F0" Foreground="{StaticResource TextPrimary}"/>
+                                 </Grid>
+                             </StackPanel>
+                             
+                             <!-- Password -->
+                             <StackPanel Margin="0,0,0,25">
+                                 <TextBlock Text="Password" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                                 <Grid>
+                                     <Grid.ColumnDefinitions>
+                                         <ColumnDefinition Width="*"/>
+                                         <ColumnDefinition Width="Auto"/>
+                                     </Grid.ColumnDefinitions>
+                                     <TextBox Text="{Binding GeneratedPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" FontSize="16" BorderThickness="1" Padding="10" Background="#FAFAFA" Foreground="#333">
+                                         <TextBox.Style>
+                                             <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                 <Setter Property="IsReadOnly" Value="True"/>
+                                                 <Style.Triggers>
+                                                     <DataTrigger Binding="{Binding SelectedStyleIndex}" Value="3">
+                                                         <Setter Property="IsReadOnly" Value="False"/>
+                                                         <Setter Property="Background" Value="White"/>
+                                                     </DataTrigger>
+                                                 </Style.Triggers>
+                                             </Style>
+                                         </TextBox.Style>
+                                     </TextBox>
+                                     <Button Grid.Column="1" Command="{Binding CopyPasswordCommand}" Content="Copy" Margin="10,0,0,0" Padding="12,6" FontSize="12" Background="#F0F0F0" Foreground="{StaticResource TextPrimary}"/>
+                                 </Grid>
+                                 <TextBlock Text="{Binding PasswordLengthDescription}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" HorizontalAlignment="Right"/>
+                             </StackPanel>
+
+                             <!-- Action Button -->
+                             <Button Command="{Binding GenerateWifiCommand}" Content="✨ Generate New WiFi Identity" HorizontalAlignment="Stretch" Margin="0,0,0,25">
+                                 <Button.Style>
+                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                         <Setter Property="Visibility" Value="Visible"/>
+                                         <Style.Triggers>
+                                             <DataTrigger Binding="{Binding SelectedStyleIndex}" Value="3">
+                                                 <Setter Property="Visibility" Value="Collapsed"/>
+                                             </DataTrigger>
+                                         </Style.Triggers>
+                                     </Style>
+                                 </Button.Style>
+                             </Button>
+
+                             <!-- QR Code Area -->
+                             <Border Background="White" HorizontalAlignment="Center" Padding="15" CornerRadius="12" BorderBrush="#EEEEEE" BorderThickness="1">
+                                 <StackPanel>
+                                    <Image Source="{Binding QrCodeImage}" Width="160" Height="160" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                    <TextBlock Text="Scan to Join" HorizontalAlignment="Center" Margin="0,10,0,0" FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                                 </StackPanel>
+                             </Border>
+
+                             <!-- Join Status -->
+                             <TextBlock Text="{Binding JoinStatusMessage}" Foreground="Green" HorizontalAlignment="Center" Margin="0,15,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                         </StackPanel>
+                    </Border>
+                    
+                    <Button Command="{Binding JoinWifiCommand}" Content="Connect to Network" HorizontalAlignment="Center" Background="Transparent" Foreground="{StaticResource AccentColor}" BorderThickness="0" Margin="0,10"/>
+                </StackPanel>
+
+                <!-- Emoji Picker View -->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=NavPicker}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+
+                    <TextBlock Text="Emoji Picker" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding EmojiUsageSummary, StringFormat='{}{0} — click any emoji to make it your WiFi name.'}" FontSize="13" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,20"/>
+
+                    <Grid Margin="0,0,0,15">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Category" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding EmojiCategories}" SelectedItem="{Binding SelectedEmojiCategory, Mode=TwoWay}" Padding="10,8" FontSize="14"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                            <TextBlock Text="Search all emojis" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                            <TextBox Text="{Binding EmojiSearchText, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" FontSize="14"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="2" Content="Hide emojis I've already used" IsChecked="{Binding HideUsedEmojis}" VerticalAlignment="Bottom" Margin="12,0,0,2" FontSize="12" ToolTip="Dimmed emojis already appear in one of your past network names."/>
+                    </Grid>
+
+                    <TextBlock Text="{Binding PickerCountText}" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="10">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Height="470">
+                            <ItemsControl ItemsSource="{Binding FilteredEmojiItems}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="54" Height="54" Margin="2" CornerRadius="8" Cursor="Hand" ToolTip="{Binding TooltipText}">
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.SelectEmojiCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                            </Border.InputBindings>
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="Opacity" Value="1"/>
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#F0F7FF"/>
+                                                        </Trigger>
+                                                        <DataTrigger Binding="{Binding IsUsed}" Value="True">
+                                                            <Setter Property="Opacity" Value="0.4"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <emoji:TextBlock Text="{Binding Emoji}" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <TextBlock Text="{Binding EmojiPickerStatus}" Foreground="Green" FontSize="13" Margin="0,15,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <!-- Password Options Mockup (Placeholder for polishing) -->
+                <StackPanel>
+                     <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=NavOptions}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="Password Configuration" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,30"/>
+                    
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Length &amp; Complexity" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,20"/>
+                            
+                            <TextBlock Text="{Binding PasswordLength, StringFormat='Password Length: {0}'}" Margin="0,0,0,10"/>
+                            <Slider Minimum="8" Maximum="63" Value="{Binding PasswordLength}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,30"/>
+                            
+                            <CheckBox Content="Uppercase (A-Z)" IsChecked="{Binding IncludeUpper}" Margin="0,8" FontSize="14"/>
+                            <CheckBox Content="Lowercase (a-z)" IsChecked="{Binding IncludeLower}" Margin="0,8" FontSize="14"/>
+                            <CheckBox Content="Numbers (0-9)" IsChecked="{Binding IncludeNumbers}" Margin="0,8" FontSize="14"/>
+                            <CheckBox Content="Special Characters (!@#$)" IsChecked="{Binding IncludeSpecial}" Margin="0,8" FontSize="14"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                
+                <!-- Combinations View -->
+                <StackPanel>
+                     <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=NavCombinations}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    
+                    <TextBlock Text="Emoji Combinations" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,30"/>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="10" Margin="0,0,0,20" Tag="Search combinations..."/>
+                    
+                    <Border Style="{StaticResource CardStyle}" Padding="0">
+                         <ListBox ItemsSource="{Binding FilteredCombinations}" BorderThickness="0" Background="Transparent" Height="500">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <emoji:TextBlock Text="{Binding Emojis}" FontSize="28" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </StackPanel>
+
+                 <!-- Import View -->
+                <StackPanel>
+                     <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=NavImport}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    
+                    <TextBlock Text="Import from QR" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,30"/>
+                     <Border Style="{StaticResource CardStyle}" Height="300">
+                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                             <Button Command="{Binding ImportQrCodeCommand}" Content="Select QR Image File" Padding="20,15" FontSize="16"/>
+                             <TextBlock Text="Supports .png, .jpg" Margin="0,15,0,0" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center"/>
+                         </StackPanel>
+                     </Border>
+                </StackPanel>
+
+
+                 <!-- History View -->
+                <StackPanel>
+                     <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=NavHistory}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    
+                    <TextBlock Text="QR Code History" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,30"/>
+                    
+                    <TextBlock Text="Click any entry to load it" FontSize="14" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,15" Visibility="{Binding HasHistory, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    
+                    <Border Style="{StaticResource CardStyle}" Padding="0" Visibility="{Binding HasHistory, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ListBox ItemsSource="{Binding HistoryEntries}" BorderThickness="0" Background="Transparent" MaxHeight="550" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border Background="{TemplateBinding Background}">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#F8F8F8"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="20,15" BorderThickness="0,0,0,1" BorderBrush="#F0F0F0" Cursor="Hand">
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.LoadFromHistoryCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                        </Border.InputBindings>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            
+                                            <StackPanel>
+                                                <emoji:TextBlock Text="{Binding WifiName}" FontSize="18" FontFamily="Segoe UI Emoji" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Password}" FontSize="12" FontFamily="Consolas" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,2"/>
+                                                <TextBlock Text="{Binding Timestamp, StringFormat='Generated: {0:MMM dd, yyyy hh:mm tt}'}" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                                            </StackPanel>
+                                            
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="→" FontSize="20" Foreground="{StaticResource AccentColor}" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                                
+                                                <Button Command="{Binding DataContext.DeleteHistoryEntryCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" 
+                                                        CommandParameter="{Binding}"
+                                                        Padding="8,5"
+                                                        ToolTip="Delete Entry">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="Background" Value="Transparent"/>
+                                                            <Setter Property="BorderThickness" Value="0"/>
+                                                            <Setter Property="Cursor" Value="Hand"/>
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="Button">
+                                                                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter Property="Background" Value="#FFE5E5"/>
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </Style>
+                                                    </Button.Style>
+                                                    <TextBlock Text="🗑️" FontSize="14"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                    
+                    <!-- Empty State -->
+                    <Border Height="300">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasHistory}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="📜" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,15"/>
+                            <TextBlock Text="No history yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Generate WiFi QR codes to see them here" FontSize="14" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                 <!-- Settings View -->
+                <StackPanel>
+                     <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=NavSettings}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    
+                    <TextBlock Text="Settings" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,30"/>
+                     <Border Style="{StaticResource CardStyle}">
+                         <StackPanel>
+                             <TextBlock Text="Privacy" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,15"/>
+                             <TextBlock Text="EmojiWifi runs entirely on your PC. It contains no telemetry, analytics, or tracking of any kind, and never sends your data anywhere." TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,15"/>
+
+                             <TextBlock Text="Your history and settings are stored locally in %LOCALAPPDATA%\EmojiWifiWindows and never leave your device." FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"/>
+                         </StackPanel>
+                     </Border>
+                </StackPanel>
+
+            </Grid>
+        </Border>
+        <!-- EULA Overlay -->
+        <Grid Grid.ColumnSpan="2" Background="#99000000" Visibility="{Binding IsEulaVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Background="White" CornerRadius="12" Width="600" Height="500" Padding="30" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="0" Opacity="0.4"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="End User License Agreement" FontSize="22" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                    <FlowDocumentScrollViewer Grid.Row="1" Margin="0,0,0,20" VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent">
+                        <FlowDocument FontFamily="Segoe UI" FontSize="14" TextAlignment="Left" PagePadding="0">
+                            <Paragraph FontWeight="Bold" FontSize="16">END USER LICENSE AGREEMENT AND TERMS OF SERVICE</Paragraph>
+                            <Paragraph Foreground="#666">Last Updated: October 17, 2026</Paragraph>
+                            
+                            <Paragraph>
+                                <Bold>IMPORTANT — READ CAREFULLY:</Bold> This End User License Agreement ("Agreement") is a legal agreement between you (either an individual or a single entity, hereinafter "User" or "You") and MagicPoint.ai ("Company", "We", or "Us") for the software product "Emoji Wifi" (the "Software"), which includes computer software and may include associated media, printed materials, and "online" or electronic documentation.
+                            </Paragraph>
+                            
+                            <Paragraph>
+                                BY DOWNLOADING, INSTALLING, COPYING, OR OTHERWISE USING THE SOFTWARE, YOU AGREE TO BE BOUND BY THE TERMS OF THIS AGREEMENT. IF YOU DO NOT AGREE TO THE TERMS OF THIS AGREEMENT, DO NOT INSTALL OR USE THE SOFTWARE.
+                            </Paragraph>
+
+                            <Paragraph FontWeight="Bold">1. GRANT OF LICENSE (BETA)</Paragraph>
+                            <Paragraph>The Software is currently in a Beta state. The Company grants you a revocable, non-exclusive, non-transferable, limited license to download, install, and use the Software solely for your personal, non-commercial purposes, strictly in accordance with the terms of this Agreement. This license does not grant you any ownership rights in the Software.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">2. BETA DISCLAIMER</Paragraph>
+                            <Paragraph>
+                                THE SOFTWARE IS A PRERELEASE "BETA" VERSION. It may contain bugs, errors, and other problems that could cause system or other failures and data loss. You acknowledge that:
+                            </Paragraph>
+                            <List MarkerStyle="Disc">
+                                <ListItem><Paragraph>The Software is not a final product.</Paragraph></ListItem>
+                                <ListItem><Paragraph>The Software may not operate correctly or fully.</Paragraph></ListItem>
+                                <ListItem><Paragraph>You are using the Software entirely at your own risk.</Paragraph></ListItem>
+                            </List>
+
+                            <Paragraph FontWeight="Bold">3. PRIVACY AND DATA COLLECTION</Paragraph>
+                            <Paragraph>The Software runs entirely on your device and does not collect, transmit, or share any telemetry, analytics, or usage data. WiFi names, passwords, and history generated by the Software are stored only on your device and are never sent anywhere.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">4. PROPRIETARY RIGHTS</Paragraph>
+                            <Paragraph>The Software is protected by copyright laws and international copyright treaties, as well as other intellectual property laws and treaties. The Software is licensed, not sold. All title and intellectual property rights in and to the Software are owned by the Company.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">5. RESTRICTIONS</Paragraph>
+                            <Paragraph>You agree not to, and you will not permit others to:</Paragraph>
+                            <List MarkerStyle="Disc">
+                                <ListItem><Paragraph>Reverse engineer, decompile, disassemble, or derive the source code of the Software.</Paragraph></ListItem>
+                                <ListItem><Paragraph>Modify, translate, adapt, or create derivative works or improvements of the Software.</Paragraph></ListItem>
+                                <ListItem><Paragraph>Rent, lease, lend, sell, sublicense, assign, distribute, publish, transfer, or otherwise make available the Software to any third party.</Paragraph></ListItem>
+                            </List>
+
+                            <Paragraph FontWeight="Bold">6. UPDATES TO TERMS</Paragraph>
+                            <Paragraph>WE RESERVE THE RIGHT TO MODIFY THESE TERMS AT ANY TIME WITHOUT PRIOR NOTICE. The most current version of these Terms will supersede all previous versions. It is your responsibility to check for updates. Your continued use of the Software following the implementation of any changes constitutes acceptance of those changes.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">7. DISCLAIMER OF WARRANTIES</Paragraph>
+                            <Paragraph>THE SOFTWARE IS PROVIDED TO YOU "AS IS" AND WITH ALL FAULTS AND DEFECTS WITHOUT WARRANTY OF ANY KIND. TO THE MAXIMUM EXTENT PERMITTED UNDER APPLICABLE LAW, THE COMPANY EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING WITHOUT LIMITATION ALL IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">8. LIMITATION OF LIABILITY</Paragraph>
+                            <Paragraph>TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT WILL THE COMPANY OR ITS AFFILIATES BE LIABLE FOR ANY SPECIAL, INCIDENTAL, INDIRECT, OR CONSEQUENTIAL DAMAGES WHATSOEVER (INCLUDING, BUT NOT LIMITED TO, DAMAGES FOR LOSS OF PROFITS, LOSS OF DATA OR OTHER INFORMATION, BUSINESS INTERRUPTION, PERSONAL INJURY, LOSS OF PRIVACY) ARISING OUT OF OR IN ANY WAY RELATED TO THE USE OF OR INABILITY TO USE THE SOFTWARE, EVEN IF THE COMPANY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">9. INDEMNIFICATION</Paragraph>
+                            <Paragraph>You agree to indemnify, defend, and hold harmless the Company and its officers, directors, employees, agents, affiliates, successors, and assigns from and against any and all losses, damages, liabilities, deficiencies, claims, actions, judgments, settlements, interest, awards, penalties, fines, costs, or expenses of whatever kind, including attorneys' fees, arising from or relating to your use or misuse of the Software or your breach of this Agreement.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">10. TERMINATION</Paragraph>
+                            <Paragraph>The Company may terminate this Agreement at any time without notice if you cease to comply with any of its terms. Upon termination, you must cease all use of the Software and destroy all copies of the Software in your possession.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">11. GOVERNING LAW</Paragraph>
+                            <Paragraph>This Agreement shall be governed by and construed in accordance with the laws of the State of California, United States, without regard to its conflict of law principles.</Paragraph>
+
+                            <Paragraph FontWeight="Bold">12. CONTACT INFORMATION</Paragraph>
+                            <Paragraph>If you have any questions about this Agreement, please contact us at: support@magicpoint.ai</Paragraph>
+
+                            <Paragraph FontStyle="Italic">BY CLICKING "I AGREE," DOWNLOADING, OR USING THE SOFTWARE, YOU ACKNOWLEDGE THAT YOU HAVE READ THIS AGREEMENT, UNDERSTAND IT, AND AGREE TO BE BOUND BY ITS TERMS.</Paragraph>
+                        </FlowDocument>
+                    </FlowDocumentScrollViewer>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Decline" Command="{Binding DeclineEulaCommand}" Background="Transparent" Foreground="Red" Margin="0,0,10,0"/>
+                        <Button Content="I Agree" Command="{Binding AcceptEulaCommand}" Width="120"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
