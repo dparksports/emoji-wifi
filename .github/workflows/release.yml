@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    name: macOS app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run tests
+        working-directory: mac
+        run: swift test
+
+      - name: Build release app bundle
+        working-directory: mac
+        run: ./build-app.sh
+
+      - name: Package zip + dmg with checksums
+        working-directory: mac
+        run: |
+          ditto -c -k --keepParent EmojiWifi.app EmojiWifi.zip
+          shasum -a 256 EmojiWifi.zip > EmojiWifi.zip.sha256
+          hdiutil create -volname EmojiWifi -srcfolder EmojiWifi.app -ov -format UDZO EmojiWifi.dmg -quiet
+          shasum -a 256 EmojiWifi.dmg > EmojiWifi.dmg.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: |
+            mac/EmojiWifi.zip
+            mac/EmojiWifi.zip.sha256
+            mac/EmojiWifi.dmg
+            mac/EmojiWifi.dmg.sha256
+
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test
+        run: dotnet test windows/EmojiWifiWindows.sln --configuration Release
+
+      # Self-contained single-file build: the .NET runtime travels inside the
+      # exe, so users never have to install anything.
+      - name: Publish self-contained single-file exe
+        run: >
+          dotnet publish windows/EmojiWifiWindows.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -o publish
+
+      - name: Package zip + checksum
+        shell: pwsh
+        run: |
+          Compress-Archive -Path publish/* -DestinationPath "EmojiWifiWindows_${{ github.ref_name }}_Clean.zip"
+          (Get-FileHash "EmojiWifiWindows_${{ github.ref_name }}_Clean.zip" -Algorithm SHA256).Hash | Out-File -Encoding ascii "EmojiWifiWindows_${{ github.ref_name }}_Clean.zip.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: |
+            EmojiWifiWindows_*_Clean.zip
+            EmojiWifiWindows_*_Clean.zip.sha256
+
+  ubuntu:
+    name: Ubuntu CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Smoke-check the CLI compiles
+        run: python3 -m py_compile ubuntu/emoji_wifi_cli.py
+
+      - name: Package source zip + checksum
+        run: |
+          cd ubuntu
+          zip -r ../emoji-wifi-cli_${{ github.ref_name }}.zip . -x "*.pyc" -x "*__pycache__*"
+          cd ..
+          shasum -a 256 emoji-wifi-cli_${{ github.ref_name }}.zip > emoji-wifi-cli_${{ github.ref_name }}.zip.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-ubuntu
+          path: |
+            emoji-wifi-cli_*.zip
+            emoji-wifi-cli_*.zip.sha256
+
+  publish:
+    name: Attach artifacts to GitHub release
+    needs: [macos, windows, ubuntu]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Attach to GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/release-macos/*
+            artifacts/release-windows/*
+            artifacts/release-ubuntu/*
+          generate_release_notes: true
