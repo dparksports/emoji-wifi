@@ -1,0 +1,82 @@
+{
+  "build": [
+    {
+      "name": "escapes special characters in ssid and password",
+      "ssid": "a;b:c",
+      "password": "p\\d,e\"f",
+      "authType": "WPA",
+      "hidden": false,
+      "payload": "WIFI:T:WPA;S:a\\;b\\:c;P:p\\\\d\\,e\\\"f;H:false;"
+    },
+    {
+      "name": "emoji ssid round-trips unchanged",
+      "ssid": "🍕🎉🚀",
+      "password": "correct horse battery",
+      "authType": "WPA",
+      "hidden": false,
+      "payload": "WIFI:T:WPA;S:🍕🎉🚀;P:correct horse battery;H:false;"
+    },
+    {
+      "name": "hidden network emits H:true",
+      "ssid": "home",
+      "password": "pw",
+      "authType": "WPA",
+      "hidden": true,
+      "payload": "WIFI:T:WPA;S:home;P:pw;H:true;"
+    },
+    {
+      "name": "WEP authentication type is emitted verbatim",
+      "ssid": "cafe",
+      "password": "12345",
+      "authType": "WEP",
+      "hidden": false,
+      "payload": "WIFI:T:WEP;S:cafe;P:12345;H:false;"
+    },
+    {
+      "name": "plain values need no escaping",
+      "ssid": "home",
+      "password": "abcdef12",
+      "authType": "WPA",
+      "hidden": false,
+      "payload": "WIFI:T:WPA;S:home;P:abcdef12;H:false;"
+    }
+  ],
+  "parse": [
+    {
+      "name": "password containing colon and comma parses literally",
+      "payload": "WIFI:T:WPA;S:home;P:ab:cd,ef;;",
+      "ssid": "home",
+      "password": "ab:cd,ef"
+    },
+    {
+      "name": "non-WIFI payload yields nulls",
+      "payload": "https://example.com",
+      "ssid": null,
+      "password": null
+    },
+    {
+      "name": "unknown fields are ignored",
+      "payload": "WIFI:T:WPA;S:cafe;P:secret;H:true;X:extra;",
+      "ssid": "cafe",
+      "password": "secret"
+    },
+    {
+      "name": "trailing lone backslash is kept verbatim",
+      "payload": "WIFI:S:abc\\",
+      "ssid": "abc\\",
+      "password": null
+    },
+    {
+      "name": "payload with only an SSID yields null password",
+      "payload": "WIFI:S:only-ssid;",
+      "ssid": "only-ssid",
+      "password": null
+    },
+    {
+      "name": "round-trips every escapable character",
+      "payload": "WIFI:T:WPA;S:net\\;work\\:\\\"name\\\";P:pa\\\\ss\\;wo\\:rd\\,123!;H:false;",
+      "ssid": "net;work:\"name\"",
+      "password": "pa\\ss;wo:rd,123!"
+    }
+  ]
+}
