@@ -3,6 +3,27 @@
 EmojiWifi for Mac switched to date-based versions (matching the Windows
 app) with this release. Earlier versions used semver: 2.0.0 → 2.1.1.
 
+## Unreleased
+
+### Fixed
+
+- **Startup crash (EXC_BREAKPOINT) when launching downloaded builds** —
+  newer SwiftPM toolchains (GitHub's macOS runners) emit resource bundles
+  in a flat layout: files at the bundle root with no `Contents/Info.plist`.
+  `Bundle(path:)` can't load such a bundle, so the generated `Bundle.module`
+  accessor exhausted its candidates and hit `fatalError` before the UI
+  ever appeared — every cloud-built 2026.12.6/2026.12.7 download was
+  dead on arrival. Three-layer fix:
+  1. `build-app.sh` now normalizes flat bundles to the loadable
+     `Contents/Resources` layout (and fails loudly if the bundle is
+     missing entirely), then self-verifies before signing;
+  2. CI and the release workflow gate on the normalized layout;
+  3. resource loading goes through a new `ResourceLocator` that never
+     touches the crash-prone generated accessor — a missing or malformed
+     bundle now degrades to the built-in fallback datasets instead of
+     crashing (verified: app launches and runs with the bundle removed
+     entirely).
+
 ## 2026.12.7
 
 ### Added

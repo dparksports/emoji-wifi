@@ -33,7 +33,8 @@ jobs:
         working-directory: mac
         run: |
           test -x EmojiWifi.app/Contents/MacOS/EmojiWifi
-          test -f EmojiWifi.app/Contents/Resources/EmojiWifi_EmojiWifi.bundle/EmojiCatalog.json
+          test -f EmojiWifi.app/Contents/Resources/EmojiWifi_EmojiWifi.bundle/Contents/Info.plist
+          test -f EmojiWifi.app/Contents/Resources/EmojiWifi_EmojiWifi.bundle/Contents/Resources/EmojiCatalog.json
           test -f EmojiWifi.app/Contents/Resources/EmojiWifi.icns
           codesign --verify --deep --strict EmojiWifi.app
 

@@ -32,10 +32,46 @@ cp "$BUILD_DIR/$APP_NAME" "$APP_DIR/Contents/MacOS/"
 
 # Copy SPM resource bundle (SPM generates this alongside the binary)
 RESOURCE_BUNDLE="${BUILD_DIR}/${APP_NAME}_${APP_NAME}.bundle"
-if [ -d "$RESOURCE_BUNDLE" ]; then
-    cp -R "$RESOURCE_BUNDLE" "$APP_DIR/Contents/Resources/"
-    echo "   Copied resource bundle"
+if [ ! -d "$RESOURCE_BUNDLE" ]; then
+    echo "❌ SPM resource bundle not found at $RESOURCE_BUNDLE" >&2
+    exit 1
 fi
+cp -R "$RESOURCE_BUNDLE" "$APP_DIR/Contents/Resources/"
+echo "   Copied resource bundle"
+
+# Newer SwiftPM toolchains (e.g. GitHub's macOS runners) emit resource
+# bundles in a flat layout — files at the bundle root, no Contents/Info.plist.
+# Bundle(path:) can't load those, and the app would crash at startup
+# (Bundle.module's fatalError). Normalize to the classic macOS layout.
+TARGET_BUNDLE="$APP_DIR/Contents/Resources/${APP_NAME}_${APP_NAME}.bundle"
+if [ ! -f "$TARGET_BUNDLE/Contents/Info.plist" ]; then
+    echo "   Normalizing flat resource bundle to Contents/Resources layout..."
+    mkdir -p "$TARGET_BUNDLE/Contents/Resources"
+    mv "$TARGET_BUNDLE"/*.csv "$TARGET_BUNDLE"/*.json "$TARGET_BUNDLE/Contents/Resources/"
+    cat > "$TARGET_BUNDLE/Contents/Info.plist" << 'BUNDLE_PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.emojiwifi.app.resources</string>
+    <key>CFBundleName</key>
+    <string>EmojiWifi_EmojiWifi</string>
+    <key>CFBundlePackageType</key>
+    <string>BNDL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+</dict>
+</plist>
+BUNDLE_PLIST
+fi
+
+# Prove the shipped bundle is loadable-layout before we sign anything
+test -f "$TARGET_BUNDLE/Contents/Info.plist"
+test -f "$TARGET_BUNDLE/Contents/Resources/EmojiCatalog.json"
+test -f "$TARGET_BUNDLE/Contents/Resources/single.csv"
+test -f "$TARGET_BUNDLE/Contents/Resources/combos.csv"
+echo "   Resource bundle verified (Contents/Info.plist + resources present)"
 
 # Copy App Icon
 if [ -f "${APP_NAME}.icns" ]; then

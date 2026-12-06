@@ -40,6 +40,49 @@ struct SeededGenerator: RandomNumberGenerator {
     }
 }
 
+// MARK: - Resource Bundle Locator
+/// Locates the SPM resource bundle without ever touching `Bundle.module`:
+/// its generated accessor calls fatalError() — crashing the app at startup —
+/// when the bundle can't be *loaded*, which is exactly what happens with the
+/// flat, Info.plist-less resource bundles newer SwiftPM toolchains emit
+/// (GitHub's macOS runners produce them; Bundle(path:) returns nil and every
+/// candidate is exhausted). This locator uses the same candidate directories
+/// but degrades gracefully instead.
+enum ResourceLocator {
+    private final class BundleFinder {}
+
+    /// The directories the SPM-generated accessor searches.
+    private static var candidateDirectories: [URL] {
+        [
+            Bundle.main.resourceURL,
+            Bundle(for: BundleFinder.self).resourceURL,
+            Bundle.main.bundleURL,
+        ].compactMap { $0 }
+    }
+
+    static let bundle: Bundle = {
+        for candidate in candidateDirectories {
+            let bundlePath = candidate.appendingPathComponent("EmojiWifi_EmojiWifi.bundle")
+            if let loaded = Bundle(path: bundlePath.path) { return loaded }
+        }
+        // Unloadable (flat) or missing bundle: use the app bundle rather
+        // than crashing — resource lookups below have file-level fallbacks.
+        return Bundle.main
+    }()
+
+    /// Finds a resource whether the bundle uses the classic Contents/Resources
+    /// layout or the flat layout (files at the bundle root, no Info.plist).
+    static func url(forResource name: String, withExtension ext: String) -> URL? {
+        if let url = bundle.url(forResource: name, withExtension: ext) { return url }
+        let file = "\(name).\(ext)"
+        for candidate in candidateDirectories {
+            let url = candidate.appendingPathComponent("EmojiWifi_EmojiWifi.bundle/\(file)")
+            if FileManager.default.fileExists(atPath: url.path) { return url }
+        }
+        return nil
+    }
+}
+
 // MARK: - CSV Parsing
 func parseCSVLine(_ line: String) -> [String] {
     var components: [String] = []
@@ -60,7 +103,7 @@ func parseCSVLine(_ line: String) -> [String] {
 
 func loadSingleEmojiDescriptionsFromCSV() -> [String: String] {
     var descriptions: [String: String] = [:]
-    guard let url = Bundle.module.url(forResource: "single", withExtension: "csv") else {
+    guard let url = ResourceLocator.url(forResource: "single", withExtension: "csv") else {
         print("❌ Could not find single.csv in bundle"); return descriptions
     }
     do {
@@ -79,7 +122,7 @@ func loadSingleEmojiDescriptionsFromCSV() -> [String: String] {
 
 func loadEmojiCombinationsFromCSV() -> [(name: String, emojis: String)] {
     var combinations: [(name: String, emojis: String)] = []
-    guard let url = Bundle.module.url(forResource: "combos", withExtension: "csv") else {
+    guard let url = ResourceLocator.url(forResource: "combos", withExtension: "csv") else {
         print("❌ Could not find combos.csv in bundle"); return combinations
     }
     do {
@@ -122,7 +165,7 @@ class EmojiWiFiGenerator {
     }
 
     private static func loadCatalog() {
-        guard let url = Bundle.module.url(forResource: "EmojiCatalog", withExtension: "json"),
+        guard let url = ResourceLocator.url(forResource: "EmojiCatalog", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let entries = try? JSONDecoder().decode([EmojiCatalogEntry].self, from: data),
               !entries.isEmpty else {
