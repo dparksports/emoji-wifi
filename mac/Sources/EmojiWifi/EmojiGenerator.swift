@@ -46,38 +46,88 @@ struct SeededGenerator: RandomNumberGenerator {
 /// when the bundle can't be *loaded*, which is exactly what happens with the
 /// flat, Info.plist-less resource bundles newer SwiftPM toolchains emit
 /// (GitHub's macOS runners produce them; Bundle(path:) returns nil and every
-/// candidate is exhausted). This locator uses the same candidate directories
-/// but degrades gracefully instead.
+/// candidate is exhausted). This locator searches generously instead of
+/// crashing: loadable bundles, flat bundle directories, and loose resource
+/// files across app, class, executable, and (for `swift test`) package-tree
+/// locations.
 enum ResourceLocator {
     private final class BundleFinder {}
 
-    /// The directories the SPM-generated accessor searches.
-    private static var candidateDirectories: [URL] {
-        [
+    private static let bundleName = "EmojiWifi_EmojiWifi"
+
+    /// Every plausible root: the classic candidates, their parents (build
+    /// directories place bundles as siblings of test bundles), the executable
+    /// directory, and the package source tree for `swift test`.
+    private static var searchRoots: [URL] {
+        let classBundle = Bundle(for: BundleFinder.self)
+        let base: [URL?] = [
             Bundle.main.resourceURL,
-            Bundle(for: BundleFinder.self).resourceURL,
             Bundle.main.bundleURL,
-        ].compactMap { $0 }
+            Bundle.main.executableURL?.deletingLastPathComponent(),
+            classBundle.resourceURL,
+            classBundle.bundleURL,
+            classBundle.executableURL?.deletingLastPathComponent(),
+            URL(fileURLWithPath: "Sources/EmojiWifi", isDirectory: true), // swift test cwd = package root
+        ]
+        var roots = base.compactMap { $0 }
+        roots += base.compactMap { $0?.deletingLastPathComponent() }
+        var seen = Set<String>()
+        return roots.filter { seen.insert($0.standardizedFileURL.path).inserted }
     }
 
+    /// A loadable bundle if one exists among the search roots; otherwise the
+    /// app/test bundle (its url(forResource:) may still work, and the file
+    /// fallbacks below cover the rest).
     static let bundle: Bundle = {
-        for candidate in candidateDirectories {
-            let bundlePath = candidate.appendingPathComponent("EmojiWifi_EmojiWifi.bundle")
-            if let loaded = Bundle(path: bundlePath.path) { return loaded }
+        for root in searchRoots {
+            if let loaded = Bundle(path: root.appendingPathComponent(bundleName + ".bundle").path) {
+                return loaded
+            }
         }
-        // Unloadable (flat) or missing bundle: use the app bundle rather
-        // than crashing — resource lookups below have file-level fallbacks.
         return Bundle.main
     }()
 
+    /// The bundle's directory even when it is unloadable (flat layout).
+    private static let bundleDirectory: URL? = {
+        for root in searchRoots {
+            for depth in 0...3 {
+                let path = root.path + String(repeating: "/..", count: depth)
+                let dir = URL(fileURLWithPath: path, isDirectory: true)
+                    .appendingPathComponent(bundleName + ".bundle")
+                if FileManager.default.fileExists(atPath: dir.path) { return dir }
+            }
+        }
+        return nil
+    }()
+
+    private static var printedSearchDiagnostic = false
+
     /// Finds a resource whether the bundle uses the classic Contents/Resources
-    /// layout or the flat layout (files at the bundle root, no Info.plist).
+    /// layout, the flat layout (files at the bundle root, no Info.plist), or
+    /// resources sit loose next to the executable.
     static func url(forResource name: String, withExtension ext: String) -> URL? {
-        if let url = bundle.url(forResource: name, withExtension: ext) { return url }
         let file = "\(name).\(ext)"
-        for candidate in candidateDirectories {
-            let url = candidate.appendingPathComponent("EmojiWifi_EmojiWifi.bundle/\(file)")
+
+        // 1. A loadable bundle knows best.
+        if let url = bundle.url(forResource: name, withExtension: ext) { return url }
+
+        // 2. Inside the (possibly unloadable) bundle directory, flat or classic.
+        if let dir = bundleDirectory {
+            for relative in [file, "Contents/Resources/\(file)"] {
+                let url = dir.appendingPathComponent(relative)
+                if FileManager.default.fileExists(atPath: url.path) { return url }
+            }
+        }
+
+        // 3. Loose next to any search root (executable-dir copies).
+        for root in searchRoots {
+            let url = root.appendingPathComponent(file)
             if FileManager.default.fileExists(atPath: url.path) { return url }
+        }
+
+        if !printedSearchDiagnostic {
+            printedSearchDiagnostic = true
+            print("⚠️ ResourceLocator searched \(searchRoots.map { $0.path }.joined(separator: ", ")) without finding \(file)")
         }
         return nil
     }
