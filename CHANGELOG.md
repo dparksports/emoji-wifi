@@ -14,6 +14,18 @@ All three apps ship from one release page: `EmojiWifi.dmg`/`.zip` (macOS),
 
 ## [Unreleased]
 
+### Added
+- **mac: hand-edit the WiFi name and password** — pencil buttons open an
+  editor with live 32-byte SSID validation, a show/hide password field,
+  and a caution when a typed password contains the QR-escape set
+  `\ ; , : "`. Edits refresh the QR code and land in history.
+
+### Changed
+- **mac: generated passwords drop `: . , ;`** — parity with the Windows
+  2026.10.24 fix (some phone readers display QR escape backslashes
+  literally); both platforms now share the identical 22-symbol pool and a
+  spec-conformance test pins it.
+
 ### Changed
 - **Combined the three EmojiWifi repos** (`emoji-wifi-mac`,
   `emoji-wifi-windows`, `emoji-wifi-ubuntu`) into one monorepo with

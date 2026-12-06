@@ -23,7 +23,14 @@ struct ContentView: View {
     @State private var showCombinations = false
     @State private var scanMode: ScanMode = .importImage
     @State private var skipUsedEmojis = true
-    
+    @State private var editingCredential: EditTarget?
+
+    /// Which credential the edit sheet is open for.
+    enum EditTarget: String, Identifiable {
+        case name, password
+        var id: String { rawValue }
+    }
+
     enum ViewTab: String, CaseIterable {
         case generate = "Generate"
         case picker = "Emoji Picker"
@@ -87,7 +94,7 @@ struct ContentView: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Version 2026.10.19").font(.caption).foregroundColor(.secondary)
+                    Text("Version 2026.12.6").font(.caption).foregroundColor(.secondary)
                     Text("macOS WiFi Generator").font(.caption2).foregroundColor(.secondary)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 20)
@@ -108,6 +115,15 @@ struct ContentView: View {
         }
         .frame(minWidth: 800, minHeight: 600)
         .sheet(isPresented: $showCombinations) { combinationsSheet }
+        .sheet(item: $editingCredential) { target in
+            CredentialEditSheet(
+                field: target == .name ? .name : .password,
+                initialValue: target == .name ? generatedWiFiName : generatedPassword,
+                onSave: { newValue in
+                    if target == .name { saveEditedName(newValue) } else { saveEditedPassword(newValue) }
+                }
+            )
+        }
         .overlay(toastOverlay)
         .onAppear { if generatedWiFiName.isEmpty { generateWiFiName() } }
     }
@@ -169,10 +185,10 @@ struct ContentView: View {
             ScrollView {
                 LazyVStack(spacing: 24) {
                     if !generatedWiFiName.isEmpty {
-                        ResultCard(title: "WiFi Network Name", content: generatedWiFiName, description: generatedDescription, color: .blue, actionTitle: "Copy WiFi Name") { copyToClipboard(generatedWiFiName) }
+                        ResultCard(title: "WiFi Network Name", content: generatedWiFiName, description: generatedDescription, color: .blue, actionTitle: "Copy WiFi Name", editTitle: "Edit WiFi Name", onEdit: { editingCredential = .name }) { copyToClipboard(generatedWiFiName) }
                     }
                     if !generatedPassword.isEmpty {
-                        ResultCard(title: "WiFi Password", content: generatedPassword, description: "\(Int(passwordLength)) characters", color: .orange, actionTitle: "Copy Password") { copyToClipboard(generatedPassword) }
+                        ResultCard(title: "WiFi Password", content: generatedPassword, description: "\(Int(passwordLength)) characters", color: .orange, actionTitle: "Copy Password", editTitle: "Edit WiFi Password", onEdit: { editingCredential = .password }) { copyToClipboard(generatedPassword) }
                     }
                     if !generatedWiFiName.isEmpty && !generatedPassword.isEmpty {
                         QRCodeCard(wifiName: generatedWiFiName, password: generatedPassword, qrCodeImage: $qrCodeImage)
@@ -409,6 +425,21 @@ struct ContentView: View {
         generatedPassword = PasswordGenerator.generateWiFiPassword(length: Int(passwordLength), includeUppercase: includeUppercase, includeLowercase: includeLowercase, includeNumbers: includeNumbers, includeSpecialChars: includeSpecialChars)
         generateQRCode()
         historyManager.addEntry(wifiName: name, password: generatedPassword, description: description, source: "generated")
+    }
+
+    /// Saves a hand-entered network name (CredentialEditSheet → editingCredential).
+    /// The password is left untouched — name and password edit independently.
+    /// QR code refreshes via onChange(of: generatedWiFiName).
+    private func saveEditedName(_ newName: String) {
+        generatedWiFiName = newName
+        generatedDescription = "Custom name"
+        historyManager.addEntry(wifiName: newName, password: generatedPassword, description: "Custom name", source: "edited")
+    }
+
+    /// Saves a hand-entered password. QR code refreshes via onChange(of: generatedPassword).
+    private func saveEditedPassword(_ newPassword: String) {
+        generatedPassword = newPassword
+        historyManager.addEntry(wifiName: generatedWiFiName, password: newPassword, description: generatedDescription, source: "edited")
     }
     
     private func generateQRCode() {
