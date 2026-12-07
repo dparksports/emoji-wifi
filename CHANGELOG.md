@@ -6,6 +6,23 @@ file. Per-app history lives in `mac/CHANGELOG.md` and
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are date-based (`YYYY.M.D`).
 
+## [2026.12.8] — tag `v2026.12.8` — **mac hotfix: startup crash**
+
+> ⚠️ The mac downloads in 2026.12.6 and 2026.12.7 crash at launch
+> (EXC_BREAKPOINT) due to an unloadable resource bundle produced by the
+> release runners' newer SwiftPM. Download this release instead.
+
+### Fixed
+- **mac: startup crash in cloud-built downloads** — newer SwiftPM on the
+  release runners ships resource bundles in a flat, Info.plist-less layout
+  that `Bundle(path:)` cannot load, so `Bundle.module` hit its fatalError
+  at launch (EXC_BREAKPOINT) and every downloaded 2026.12.6/2026.12.7 mac
+  build crashed before the UI appeared. `build-app.sh` now normalizes the
+  bundle to the loadable `Contents/Resources` layout and self-verifies it;
+  CI and the release workflow gate on that layout; and a new
+  `ResourceLocator` replaces direct `Bundle.module` access so a malformed
+  bundle degrades to fallback data instead of crashing.
+
 ## [2026.12.7] — tag `v2026.12.7` (same-day follow-up to 2026.12.6)
 
 ### Added
@@ -29,17 +46,6 @@ All three apps ship from one release page: `EmojiWifi.dmg`/`.zip` (macOS),
 (Ubuntu) — each with a SHA-256 checksum.
 
 ## [Unreleased]
-
-### Fixed
-- **mac: startup crash in cloud-built downloads** — newer SwiftPM on the
-  release runners ships resource bundles in a flat, Info.plist-less layout
-  that `Bundle(path:)` cannot load, so `Bundle.module` hit its fatalError
-  at launch (EXC_BREAKPOINT) and every downloaded 2026.12.6/2026.12.7 mac
-  build crashed before the UI appeared. `build-app.sh` now normalizes the
-  bundle to the loadable `Contents/Resources` layout and self-verifies it;
-  CI and the release workflow gate on that layout; and a new
-  `ResourceLocator` replaces direct `Bundle.module` access so a malformed
-  bundle degrades to fallback data instead of crashing.
 
 ### Changed
 - **Combined the three EmojiWifi repos** (`emoji-wifi-mac`,

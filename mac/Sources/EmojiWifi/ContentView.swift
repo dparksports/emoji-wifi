@@ -94,7 +94,7 @@ struct ContentView: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Version 2026.12.7").font(.caption).foregroundColor(.secondary)
+                    Text("Version 2026.12.8").font(.caption).foregroundColor(.secondary)
                     Text("macOS WiFi Generator").font(.caption2).foregroundColor(.secondary)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 20)
