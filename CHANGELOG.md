@@ -6,6 +6,13 @@ file. Per-app history lives in `mac/CHANGELOG.md` and
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are date-based (`YYYY.M.D`).
 
+## [2026.12.13] — tag `v2026.12.13`
+
+### Changed
+- **Docs: license, copyright & footer** — added the standard Apache
+  License 2.0 notice, copyright statement, and `Made with ❤️ in California`
+  footer to the root, macOS, Windows, and Ubuntu READMEs.
+
 ## [2026.12.8] — tag `v2026.12.8` — **mac hotfix: startup crash**
 
 > ⚠️ The mac downloads in 2026.12.6 and 2026.12.7 crash at launch

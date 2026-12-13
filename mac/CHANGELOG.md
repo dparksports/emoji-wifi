@@ -3,6 +3,13 @@
 EmojiWifi for Mac switched to date-based versions (matching the Windows
 app) with this release. Earlier versions used semver: 2.0.0 → 2.1.1.
 
+## 2026.12.13
+
+### Changed
+
+- Updated `README.md` with the Apache License 2.0 notice, copyright
+  statement, and `Made with ❤️ in California` footer.
+
 ## 2026.12.8
 
 ### Fixed
