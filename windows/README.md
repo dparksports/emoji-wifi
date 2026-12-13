@@ -93,4 +93,27 @@ Windows 10 or 11 here — but EmojiWifi is a family: grab the [Mac version](../m
 
 *Made for everyone whose WiFi deserves a better name.* 😊
 
-**For developers:** built with .NET 8 + WPF in C#, tests and CI included — see [CHANGELOG.md](CHANGELOG.md) and the [source](.). The emoji catalog is generated from Unicode's official `emoji-test.txt` by `catalog/tools/generate_emoji_catalog.py` and synced here by `catalog/tools/sync_catalog.py`. Licensed under [Apache 2.0](LICENSE).
+**For developers:** built with .NET 8 + WPF in C#, tests and CI included — see [CHANGELOG.md](CHANGELOG.md) and the [source](.). The emoji catalog is generated from Unicode's official `emoji-test.txt` by `catalog/tools/generate_emoji_catalog.py` and synced here by `catalog/tools/sync_catalog.py`.
+
+## 📜 License
+
+Copyright © 2026 [dparksports](https://github.com/dparksports)
+
+Licensed under the [Apache License, Version 2.0](LICENSE) (the "License");
+you may not use this project except in compliance with the License. You may
+obtain a copy of the License at
+[https://www.apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+---
+
+<div align="center">
+
+Made with ❤️ in California
+
+</div>
