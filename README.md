@@ -10,7 +10,7 @@ open source.
 
 | | 🍎 [Mac](mac/) | 🪟 [Windows](windows/) | 🐧 [Ubuntu](ubuntu/) |
 |---|---|---|---|
-| **UI** | SwiftUI (menu bar, camera scan, auto-join) | WPF (.NET 8, self-contained exe) | Terminal CLI (`nmcli` auto-join) |
+| **UI** | SwiftUI (camera scan, auto-join) | WPF (.NET 8, self-contained exe) | Terminal CLI (`nmcli` auto-join) |
 | **Emoji pool** | 1,364 | 1,364 | 1,364 |
 | **Download** | [latest release](releases/latest) | [latest release](releases/latest) | [latest release](releases/latest) |
 
