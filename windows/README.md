@@ -56,7 +56,7 @@ Full history in the [CHANGELOG](CHANGELOG.md).
 
 ## 📥 Get it (free, ~1 minute)
 
-1. **Download** the zip from the [latest release](../releases/latest). It's about **70 MB** — that's the app carrying its own engine inside, so you never have to install anything else (no ".NET", no runtimes, nothing).
+1. **Download** the zip from the [latest release](https://github.com/dparksports/emoji-wifi/releases). It's about **70 MB** — that's the app carrying its own engine inside, so you never have to install anything else (no ".NET", no runtimes, nothing).
 2. **Unzip it** — right-click the file → *Extract All*.
 3. **Double-click `EmojiWifiWindows.exe`**. That's the whole install — nothing else gets added to your computer.
 4. First time? Windows may show a blue "Windows protected your PC" screen because we're a small free app without an expensive Microsoft certificate. Click **More info → Run anyway**. Our code is open — anyone can read it [right here](..).

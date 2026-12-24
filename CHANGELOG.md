@@ -6,6 +6,16 @@ file. Per-app history lives in `mac/CHANGELOG.md` and
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are date-based (`YYYY.M.D`).
 
+## [2026.12.23] — tag `v2026.12.23`
+
+### Changed
+- **Docs: download-first READMEs** — the root and macOS READMEs now lead
+  with the download button and install steps, before any feature story.
+  Every release link is now absolute: relative `releases/latest` links
+  render as broken blob paths on GitHub, and the root, macOS, and Windows
+  READMEs all had them. The root page also documents the one-time
+  "Open Anyway" notice Mac users see on first launch.
+
 ## [2026.12.13] — tag `v2026.12.13`
 
 ### Changed

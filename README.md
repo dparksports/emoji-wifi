@@ -1,6 +1,8 @@
 <div align="center">
 
-# EmojiWifi 📶
+<img src="mac/docs/app-icon.png" alt="EmojiWifi app icon" width="128"/>
+
+# EmojiWifi
 
 **WiFi names & passwords made entirely of emoji — one codebase, three native apps.**
 
@@ -8,15 +10,50 @@ Give your WiFi a personality: `🍕🚀🌌` instead of `FritzBox4711_5GHz`. Pic
 emoji name, get a strong password, share a scannable QR code. Free, offline,
 open source.
 
-| | 🍎 [Mac](mac/) | 🪟 [Windows](windows/) | 🐧 [Ubuntu](ubuntu/) |
-|---|---|---|---|
-| **UI** | SwiftUI (camera scan, auto-join) | WPF (.NET 8, self-contained exe) | Terminal CLI (`nmcli` auto-join) |
-| **Emoji pool** | 1,364 | 1,364 | 1,364 |
-| **Download** | [latest release](releases/latest) | [latest release](releases/latest) | [latest release](releases/latest) |
+<br>
+
+**[⬇️ Download EmojiWifi for Mac](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg)**
+
+macOS 13 or later · [zip instead](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip) · [SHA-256 checksums](https://github.com/dparksports/emoji-wifi/releases) · [Windows & Ubuntu downloads](https://github.com/dparksports/emoji-wifi/releases)
+
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple&logoColor=white)
+![License](https://img.shields.io/badge/License-Apache%202.0-blue)
 
 </div>
 
----
+## Downloads
+
+| | 🍎 [Mac](mac/) | 🪟 [Windows](windows/) | 🐧 [Ubuntu](ubuntu/) |
+|---|---|---|---|
+| **App** | SwiftUI (camera scan, auto-join) | WPF (.NET 8, self-contained exe) | Terminal CLI (`nmcli` auto-join) |
+| **Download** | [.dmg](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg) · [.zip](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip) | [Releases page](https://github.com/dparksports/emoji-wifi/releases) | [Releases page](https://github.com/dparksports/emoji-wifi/releases) |
+
+The Windows and Ubuntu files carry the version in their names, so they live on
+the [Releases page](https://github.com/dparksports/emoji-wifi/releases) — next
+to a SHA-256 checksum for every file.
+
+## Install on Mac
+
+1. **[Download EmojiWifi.dmg](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg)**,
+   open it, and drag **EmojiWifi.app** into your **Applications** folder.
+2. **First launch:** the app is ad-hoc signed, so macOS shows a one-time
+   security notice. Choose **System Settings → Privacy & Security → Open
+   Anyway** — you only do this once. [Why this happens](mac/README.md#install).
+3. Generate away. The camera scanner asks for camera permission on first use.
+
+> Link didn't work? Every release is on the
+> [Releases page](https://github.com/dparksports/emoji-wifi/releases) — grab
+> the file for your platform there.
+
+## What is EmojiWifi?
+
+EmojiWifi turns your WiFi network into something worth reading. The app
+generates an emoji-only network name and a strong random password, renders a
+scannable QR code, and can even join the network for you. It also reads WiFi
+QR codes back: scan one with your camera (Mac) or import an image (all
+platforms), and EmojiWifi parses it into SSID and password instantly.
+
+<img src="mac/docs/hero.svg" alt="EmojiWifi hero — an emoji SSID 🍕🚀🌌 next to a scannable QR code" width="880"/>
 
 ## Why one repo
 

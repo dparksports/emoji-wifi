@@ -8,16 +8,42 @@
 
 Generate, scan, and join — in one native macOS app.
 
+<br>
+
+**[⬇️ Download EmojiWifi.dmg](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg)**
+
+macOS 13 or later · [zip instead](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip) · [SHA-256 checksums](https://github.com/dparksports/emoji-wifi/releases)
+
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)
 ![Release](https://img.shields.io/github/v/release/dparksports/emoji-wifi)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
 
-<img src="docs/hero.svg" alt="EmojiWifi hero — an emoji SSID 🍕🚀🌌 next to a scannable QR code" width="880"/>
-
 </div>
 
+## Install
+
+1. **[Download EmojiWifi.dmg](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg)**
+   (or the [zip](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip),
+   with [SHA-256 checksums](https://github.com/dparksports/emoji-wifi/releases)
+   for both), open it, and drag `EmojiWifi.app` into your `/Applications`
+   folder.
+2. **First launch — one honest note:** the app is *ad-hoc signed*, so macOS
+   will say it "can't be opened because Apple cannot check it for malicious
+   software." That's how macOS treats every app without a paid Apple
+   notarization ticket — our code is open, anyone can read it right here in
+   this repository. To open it: **System Settings → Privacy & Security →
+   Open Anyway** (on macOS 13/14: right-click the app → Open → Open). You
+   only do this once.
+3. Generate away. Notarization (which removes the notice) is on the roadmap.
+
+> - The live camera scanner needs camera permission; macOS will ask on first use.
+> - Link didn't work? Every release is on the
+>   [Releases page](https://github.com/dparksports/emoji-wifi/releases).
+
 ## What is EmojiWifi?
+
+<img src="docs/hero.svg" alt="EmojiWifi hero — an emoji SSID 🍕🚀🌌 next to a scannable QR code" width="880"/>
 
 EmojiWifi turns your WiFi network into something worth reading. Instead of
 `FritzBox4711_5GHz`, your guests see `🍕🚀🌌` or `🎮👾🤖` — the app generates an
@@ -26,7 +52,7 @@ code, and can even join the network for you. It also reads WiFi QR codes back:
 point your Mac's camera at one, or drop in an image file, and EmojiWifi parses
 it into SSID and password instantly.
 
-## ✨ Features
+## Features
 
 <img src="docs/features.svg" alt="Feature grid: emoji name generator, password generator, instant QR codes, two ways to scan, auto join, persistent history" width="880"/>
 
@@ -58,11 +84,11 @@ it into SSID and password instantly.
   (`~/Library/Application Support/EmojiWifi/history.json`) with reuse, copy,
   and delete actions.
 
-## 🔄 How it works
+## How it works
 
 <img src="docs/how-it-works.svg" alt="Four steps: pick a style, tune the password, get the QR code, scan or join" width="880"/>
 
-## 🔐 The QR payload
+## The QR payload
 
 EmojiWifi speaks the standard WiFi QR format, so codes it produces work with
 any modern phone camera — and codes produced by your router work with
@@ -70,25 +96,7 @@ EmojiWifi's scanner.
 
 <img src="docs/qr-format.svg" alt="Anatomy of the WIFI: QR payload — prefix, encryption type, SSID, password, hidden flag" width="880"/>
 
-## ⬇️ Download & Install
-
-**[Download the latest EmojiWifi DMG](../releases/latest/download/EmojiWifi.dmg)**
-(or the [zip](../releases/latest/download/EmojiWifi.zip),
-with [SHA-256 checksums](../releases/latest) for both)
-
-1. Open the DMG and drag `EmojiWifi.app` into your `/Applications` folder.
-2. **First launch — one honest note:** the app is *ad-hoc signed*, so macOS
-   will say it "can't be opened because Apple cannot check it for malicious
-   software." That's how macOS treats every app without a paid Apple
-   notarization ticket — our code is open, anyone can read it right here in
-   this repository. To open it: **System Settings → Privacy & Security →
-   Open Anyway** (on macOS 13/14: right-click the app → Open → Open). You
-   only do this once.
-3. Generate away. Notarization (which removes the notice) is on the roadmap.
-
-> The live camera scanner needs camera permission; macOS will ask on first use.
-
-## 🛠️ Build from Source
+## Build from source
 
 Built with SwiftUI and Swift Package Manager — no Xcode project required.
 
@@ -112,7 +120,7 @@ resource bundle, icon, `Info.plist`), and ad-hoc signs it.
 > automatically builds against the last SDK without the macro
 > (`MacOSX26.5.sdk`), so builds work out of the box.
 
-## 🗂️ Project Layout
+## Project layout
 
 This app lives in `mac/` of the shared EmojiWifi monorepo:
 
@@ -150,7 +158,7 @@ The emoji catalog is generated from Unicode's official `emoji-test.txt` by
 `catalog/tools/sync_catalog.py` — all three apps share the exact same
 filtered catalog, and CI fails if the copies drift.
 
-## 🌍 The EmojiWifi family
+## The EmojiWifi family
 
 EmojiWifi exists on three platforms, kept consistent on purpose:
 
@@ -172,7 +180,7 @@ EmojiWifi exists on three platforms, kept consistent on purpose:
 Bug reports and ideas welcome — see [SUPPORT.md](SUPPORT.md) for quick
 answers and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
-## 🗺️ Roadmap
+## Roadmap
 
 - Apple notarization (removes the first-launch notice entirely)
 - Auto-updates (Sparkle)
