@@ -1,43 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="175" viewBox="0 0 880 175" role="img" aria-label="Anatomy of the WIFI QR payload: prefix, encryption type, SSID, password, hidden flag">
-  <style>
-    .t { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    .m { font-family: 'SF Mono', Menlo, Consolas, monospace; }
-    .chip { font-size: 15px; font-weight: 600; }
-    .lbl { font-size: 11.5px; }
-    .cap { font-size: 13px; fill: #6b7280; }
-  </style>
-  <rect x="1" y="1" width="878" height="173" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="270" viewBox="0 0 960 270" role="img" aria-label="Standard WIFI QR payload format">
+  <defs>
+    <linearGradient id="titaniumBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5A606D"/>
+      <stop offset="52%" stop-color="#3D424D"/>
+      <stop offset="100%" stop-color="#262A32"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.30"/>
+    </filter>
+  </defs>
 
-  <text x="32" y="26" class="t" font-size="12" font-weight="700" fill="#9ca3af" letter-spacing="1">PAYLOAD ANATOMY</text>
+  <rect x="0" y="0" width="960" height="270" rx="28" fill="url(#titaniumBg)"/>
+  <rect x="1.5" y="1.5" width="957" height="267" rx="26.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
 
-  <!-- WIFI: -->
-  <rect x="136" y="44" width="66" height="36" rx="8" fill="#f3f4f6"/>
-  <text x="169" y="68" text-anchor="middle" class="m chip" fill="#6b7280">WIFI:</text>
-  <text x="213" y="68" text-anchor="middle" class="m" font-size="14" fill="#9ca3af">;</text>
-  <text x="169" y="106" text-anchor="middle" class="t lbl" fill="#6b7280">prefix</text>
+  <g filter="url(#cardShadow)">
+    <rect x="32" y="28" width="896" height="214" rx="22" fill="#FAF8F2"/>
+  </g>
 
-  <!-- T:WPA -->
-  <rect x="224" y="44" width="92" height="36" rx="8" fill="#eaf2ff"/>
-  <text x="270" y="68" text-anchor="middle" class="m chip" fill="#0A84FF">T:WPA</text>
-  <text x="327" y="68" text-anchor="middle" class="m" font-size="14" fill="#9ca3af">;</text>
-  <text x="270" y="106" text-anchor="middle" class="t lbl" fill="#0A84FF">encryption type</text>
+  <path d="M846 28 H896 V86 L871 70 L846 86 Z" fill="#FA5542"/>
+  <text x="871" y="54" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="12" font-weight="800" fill="#FAF8F2">SPEC</text>
 
-  <!-- S:SSID -->
-  <rect x="338" y="44" width="126" height="36" rx="8" fill="#f5ecfe"/>
-  <text x="401" y="68" text-anchor="middle" class="m chip" fill="#8b3dcf">S:🍕🚀🌌</text>
-  <text x="475" y="68" text-anchor="middle" class="m" font-size="14" fill="#9ca3af">;</text>
-  <text x="401" y="106" text-anchor="middle" class="t lbl" fill="#8b3dcf">network name (SSID)</text>
+  <text x="64" y="74" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="24" font-weight="800" fill="#282C34">Standard Wi-Fi QR Payload</text>
 
-  <!-- P:password -->
-  <rect x="486" y="44" width="124" height="36" rx="8" fill="#fff3e0"/>
-  <text x="548" y="68" text-anchor="middle" class="m chip" fill="#c77700">P:••••••••</text>
-  <text x="621" y="68" text-anchor="middle" class="m" font-size="14" fill="#9ca3af">;</text>
-  <text x="548" y="106" text-anchor="middle" class="t lbl" fill="#c77700">password</text>
+  <!-- Payload Code Box -->
+  <rect x="64" y="96" width="832" height="58" rx="12" fill="#EFECE3"/>
+  <text x="88" y="134" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="24" font-weight="700" fill="#282C34">WIFI:<tspan fill="#D93D2B">T:WPA</tspan>;<tspan fill="#2B6CB0">S:🍕🚀🌌</tspan>;<tspan fill="#2F855A">P:k9#mP2x…</tspan>;<tspan fill="#6B7280">H:false</tspan>;;</text>
 
-  <!-- H:false -->
-  <rect x="632" y="44" width="94" height="36" rx="8" fill="#f3f4f6"/>
-  <text x="679" y="68" text-anchor="middle" class="m chip" fill="#374151">H:false</text>
-  <text x="679" y="106" text-anchor="middle" class="t lbl" fill="#374151">hidden network?</text>
+  <!-- 4 Readable Legend Pills -->
+  <rect x="64" y="174" width="188" height="42" rx="12" fill="#FA5542" fill-opacity="0.12"/>
+  <text x="158" y="201" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#D93D2B">T: WPA / WPA2</text>
 
-  <text x="440" y="142" text-anchor="middle" class="t cap">The standard WPA WiFi QR payload — EmojiWifi generates it, and iOS &amp; Android cameras read it natively.</text>
+  <rect x="268" y="174" width="212" height="42" rx="12" fill="#2B6CB0" fill-opacity="0.12"/>
+  <text x="374" y="201" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2B6CB0">S: SSID (≤ 32 bytes)</text>
+
+  <rect x="496" y="174" width="220" height="42" rx="12" fill="#2F855A" fill-opacity="0.12"/>
+  <text x="606" y="201" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#2F855A">P: Escaped Password</text>
+
+  <rect x="732" y="174" width="164" height="42" rx="12" fill="#EFECE3"/>
+  <text x="814" y="201" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#5F6572">H: Hidden Flag</text>
 </svg>

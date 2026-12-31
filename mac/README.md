@@ -43,46 +43,30 @@ macOS 13 or later · [zip instead](https://github.com/dparksports/emoji-wifi/rel
 
 ## What is EmojiWifi?
 
-<img src="docs/hero.svg" alt="EmojiWifi hero — an emoji SSID 🍕🚀🌌 next to a scannable QR code" width="880"/>
+<img src="docs/hero.svg" alt="EmojiWifi hero — easy emoji Wi-Fi names, strong passwords, and scannable QR codes" width="880"/>
 
 EmojiWifi turns your WiFi network into something worth reading. Instead of
-`FritzBox4711_5GHz`, your guests see `🍕🚀🌌` or `🎮👾🤖` — the app generates an
-emoji-only network name and a strong random password, renders a scannable QR
-code, and can even join the network for you. It also reads WiFi QR codes back:
-point your Mac's camera at one, or drop in an image file, and EmojiWifi parses
-it into SSID and password instantly.
+`FritzBox4711_5GHz`, your guests see `🍕🚀🌌` or `🎮👾🤖` — generated in a
+fast, native macOS app with a `NavigationSplitView` workspace, `MenuBarExtra`
+quick actions, and `⌘,` Settings.
 
 ## Features
 
-<img src="docs/features.svg" alt="Feature grid: emoji name generator, password generator, instant QR codes, two ways to scan, auto join, persistent history" width="880"/>
+<img src="docs/features.svg" alt="Feature overview — effortless to use, smooth Metal-backed SwiftUI graphics engine, optimized memory, and offline privacy" width="880"/>
 
-- **1,364 emojis, zero repeats** — the full Unicode 14.0 catalog (the same
-  filtered set as the Windows app: no flags or skin-tone variants, which show
-  up as broken boxes on some devices), organized into 8 categories and
-  searchable by name. Type "pizza", meet 🍕 instantly.
-- **Emoji Picker that remembers** — emojis that appear in any of your past
-  network names are dimmed; one checkbox hides them entirely; and the
-  Generate button skips your greatest hits by default.
-- **Three name styles** — curated emoji combinations (70 built in, plus themed
-  combos auto-generated per category), single emojis, or random-length
-  strings, always within the 32-byte SSID limit every phone can display.
-- **Edit anything** — pencil icons on the name and password cards let you type
-  any WiFi name (live 32-byte validation) or your own password (show/hide,
-  8–63 rule, and a caution when it contains the QR-escape set `\ ; , : "`).
-  Saving updates the QR code instantly.
-- **Tunable passwords** — 8–63 characters with independent A-Z / a-z / 0-9 /
-  `!@#` toggles, regenerated live as you adjust. Every selected character
-  class is guaranteed to appear.
-- **QR codes, both directions** — every generated network gets a WPA QR code
-  with properly escaped `\ ; , : "` characters (strong passwords can't break
-  it), and the scanner accepts camera frames or imported images via Apple's
-  on-device QR detection.
-- **Auto Join** — one click runs `networksetup` to connect your Mac to the
-  generated or scanned network. (Windows can't do this — Mac-only.)
-- **Persistent history** — your last 50 generated, scanned, or imported
-  networks are stored locally as JSON
-  (`~/Library/Application Support/EmojiWifi/history.json`) with reuse, copy,
-  and delete actions.
+- **Effortless to use** — pick from 1,364 curated emojis (or 70+ themed
+  combinations), generate an 8–63 character WPA3 password, and share or join
+  in one click.
+- **Smooth native graphics engine** — Metal-backed SwiftUI at 120 Hz with
+  Core Image vector-crisp QR rendering, `ShareLink` / drag-out support, and
+  drag-and-drop QR image scanning.
+- **Optimized memory usage** — pure compiled Swift binary with a virtualized
+  `LazyVGrid` emoji catalog and zero web-runtime bloat.
+- **Emoji Picker that remembers** — previously used emojis are dimmed and
+  skipped by default, with a live 32-byte SSID capacity meter.
+- **Edit anything & auto-join** — inline editing with live 32-byte SSID /
+  WPA validation, one-click `networksetup` Wi-Fi joining, and a searchable
+  50-entry `Table` history (`~/Library/Application Support/EmojiWifi/history.json`).
 
 ## How it works
 
@@ -135,9 +119,10 @@ emoji-wifi/
 │   └── vectors/wifi-payload.json
 ├── mac/                        # ← this app
 │   ├── Sources/EmojiWifi/
-│   │   ├── ContentView.swift      # App entry point, sidebar tabs, generate view
-│   │   ├── Views.swift            # Camera scanner, image import, UI components
-│   │   ├── EmojiPickerView.swift  # Category/search picker with used-emoji dimming
+│   │   ├── AppState.swift         # Shared AppModel state (window, MenuBarExtra, Settings)
+│   │   ├── ContentView.swift      # App entry point, NavigationSplitView, MenuBarExtra
+│   │   ├── Views.swift            # Hero pass, options, scanner, history Table, Settings
+│   │   ├── EmojiPickerView.swift  # Adaptive emoji grid with byte-capacity meter
 │   │   ├── EmojiGenerator.swift   # Catalog loading, name generation, used tracking
 │   │   ├── WiFiQRPayload.swift    # Escaped WIFI: QR payload build/parse
 │   │   ├── Models.swift           # Password gen, QR gen, WiFi joiner, history

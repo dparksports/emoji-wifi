@@ -1,73 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="240" viewBox="0 0 880 240" role="img" aria-label="EmojiWifi — WiFi names and passwords made entirely of emoji">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-label="EmojiWifi — Instant emoji Wi-Fi names, WPA3 passwords, and scannable QR codes">
   <defs>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    <linearGradient id="titaniumBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5A606D"/>
+      <stop offset="52%" stop-color="#3D424D"/>
+      <stop offset="100%" stop-color="#262A32"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+    <filter id="qrShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#282C34" flood-opacity="0.10"/>
     </filter>
   </defs>
-  <rect x="1" y="1" width="878" height="238" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
 
-  <!-- Left column -->
-  <text x="48" y="66" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28">📶 ✨ 🍕 🚀 🎮</text>
-  <text x="48" y="118" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="42" font-weight="700" fill="#111827">Emoji<tspan fill="#0A84FF">Wifi</tspan></text>
-  <text x="48" y="146" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#4b5563">WiFi names &amp; passwords made entirely of emoji —</text>
-  <text x="48" y="167" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#4b5563">generate, scan, and join in one native macOS app.</text>
+  <!-- Titanium Editorial Outer Frame -->
+  <rect x="0" y="0" width="960" height="340" rx="28" fill="url(#titaniumBg)"/>
+  <rect x="1.5" y="1.5" width="957" height="337" rx="26.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
 
-  <!-- Chips -->
-  <rect x="48" y="192" width="94" height="26" rx="13" fill="#eaf2ff"/>
-  <text x="95" y="210" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0A84FF">macOS 13+</text>
-  <rect x="152" y="192" width="80" height="26" rx="13" fill="#f5ecfe"/>
-  <text x="192" y="210" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#8b3dcf">SwiftUI</text>
-  <rect x="242" y="192" width="190" height="26" rx="13" fill="#e6f6ec"/>
-  <text x="337" y="210" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1e8e3e">Swift Package Manager</text>
-  <rect x="442" y="192" width="104" height="26" rx="13" fill="#f1f3f5"/>
-  <text x="494" y="210" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#495057">Apache-2.0</text>
-
-  <!-- QR mock card -->
-  <g filter="url(#shadow)">
-    <rect x="612" y="28" width="228" height="184" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+  <!-- Warm Ivory Paper Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="32" y="28" width="896" height="284" rx="22" fill="#FAF8F2"/>
   </g>
-  <!-- finder patterns -->
-  <rect x="661" y="42" width="26" height="26" rx="5" fill="#111827"/>
-  <rect x="666" y="47" width="16" height="16" rx="3" fill="#ffffff"/>
-  <rect x="670" y="51" width="8" height="8" rx="2" fill="#111827"/>
-  <rect x="765" y="42" width="26" height="26" rx="5" fill="#111827"/>
-  <rect x="770" y="47" width="16" height="16" rx="3" fill="#ffffff"/>
-  <rect x="774" y="51" width="8" height="8" rx="2" fill="#111827"/>
-  <rect x="661" y="146" width="26" height="26" rx="5" fill="#111827"/>
-  <rect x="666" y="151" width="16" height="16" rx="3" fill="#ffffff"/>
-  <rect x="670" y="155" width="8" height="8" rx="2" fill="#111827"/>
-  <!-- data modules -->
-  <g fill="#111827">
-    <rect x="700" y="56" width="9" height="9" rx="2"/>
-    <rect x="722" y="48" width="9" height="9" rx="2"/>
-    <rect x="744" y="62" width="9" height="9" rx="2"/>
-    <rect x="748" y="44" width="9" height="9" rx="2"/>
-    <rect x="700" y="78" width="9" height="9" rx="2"/>
-    <rect x="722" y="84" width="9" height="9" rx="2"/>
-    <rect x="744" y="96" width="9" height="9" rx="2"/>
-    <rect x="766" y="88" width="9" height="9" rx="2"/>
-    <rect x="780" y="84" width="9" height="9" rx="2"/>
-    <rect x="700" y="100" width="9" height="9" rx="2"/>
-    <rect x="722" y="106" width="9" height="9" rx="2"/>
-    <rect x="744" y="118" width="9" height="9" rx="2"/>
-    <rect x="766" y="110" width="9" height="9" rx="2"/>
-    <rect x="780" y="124" width="9" height="9" rx="2"/>
-    <rect x="700" y="122" width="9" height="9" rx="2"/>
-    <rect x="722" y="128" width="9" height="9" rx="2"/>
-    <rect x="744" y="140" width="9" height="9" rx="2"/>
-    <rect x="766" y="132" width="9" height="9" rx="2"/>
-    <rect x="780" y="146" width="9" height="9" rx="2"/>
-    <rect x="700" y="144" width="9" height="9" rx="2"/>
-    <rect x="722" y="150" width="9" height="9" rx="2"/>
-    <rect x="744" y="162" width="9" height="9" rx="2"/>
-    <rect x="766" y="154" width="9" height="9" rx="2"/>
-    <rect x="780" y="168" width="9" height="9" rx="2"/>
-    <rect x="700" y="166" width="9" height="9" rx="2"/>
-    <rect x="722" y="172" width="9" height="9" rx="2"/>
-    <rect x="757" y="168" width="9" height="9" rx="2"/>
-    <rect x="744" y="84" width="9" height="9" rx="2"/>
-    <rect x="780" y="102" width="9" height="9" rx="2"/>
-    <rect x="757" y="140" width="9" height="9" rx="2"/>
+
+  <!-- Coral-Vermilion Editorial Bookmark Ribbon -->
+  <path d="M844 28 H896 V94 L870 76 L844 94 Z" fill="#FA5542"/>
+  <text x="870" y="58" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="800" letter-spacing="0.8" fill="#FAF8F2">NATIVE</text>
+
+  <!-- Left Content -->
+  <text x="68" y="88" font-family="-apple-system, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif" font-size="36">📶  🍕 🚀 🌌</text>
+  <text x="68" y="148" font-family="-apple-system, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-1" fill="#282C34">EmojiWifi</text>
+  <text x="68" y="186" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#5F6572">Easy emoji Wi-Fi names, strong passwords &amp; instant QR.</text>
+
+  <!-- Subtle Editorial Rule -->
+  <rect x="68" y="212" width="490" height="2" rx="1" fill="#DDD8CE"/>
+
+  <!-- 3 Punchy Value Pills -->
+  <rect x="68" y="234" width="146" height="38" rx="19" fill="#EFECE3"/>
+  <text x="141" y="259" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#282C34">1,364 Emojis</text>
+
+  <rect x="226" y="234" width="166" height="38" rx="19" fill="#EFECE3"/>
+  <text x="309" y="259" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#282C34">Smooth Native UI</text>
+
+  <rect x="404" y="234" width="154" height="38" rx="19" fill="#FA5542" fill-opacity="0.12"/>
+  <text x="481" y="259" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#D93D2B">Zero Bloat</text>
+
+  <!-- Right QR Card -->
+  <g filter="url(#qrShadow)">
+    <rect x="616" y="54" width="210" height="232" rx="18" fill="#FFFFFF" stroke="#E5E0D5" stroke-width="1.5"/>
   </g>
-  <text x="726" y="200" text-anchor="middle" font-family="'SF Mono', Menlo, Consolas, monospace" font-size="13" fill="#374151">🍕🚀🌌 — scan to join</text>
+  <!-- Crisp QR Finder Patterns -->
+  <rect x="646" y="76" width="32" height="32" rx="6" fill="#282C34"/>
+  <rect x="652" y="82" width="20" height="20" rx="3" fill="#FFFFFF"/>
+  <rect x="657" y="87" width="10" height="10" rx="2" fill="#282C34"/>
+
+  <rect x="764" y="76" width="32" height="32" rx="6" fill="#282C34"/>
+  <rect x="770" y="82" width="20" height="20" rx="3" fill="#FFFFFF"/>
+  <rect x="775" y="87" width="10" height="10" rx="2" fill="#282C34"/>
+
+  <rect x="646" y="194" width="32" height="32" rx="6" fill="#282C34"/>
+  <rect x="652" y="200" width="20" height="20" rx="3" fill="#FFFFFF"/>
+  <rect x="657" y="205" width="10" height="10" rx="2" fill="#282C34"/>
+
+  <!-- QR Data Modules -->
+  <g fill="#282C34">
+    <rect x="692" y="82" width="12" height="12" rx="2.5"/>
+    <rect x="716" y="76" width="12" height="12" rx="2.5"/>
+    <rect x="738" y="90" width="12" height="12" rx="2.5"/>
+    <rect x="692" y="110" width="12" height="12" rx="2.5"/>
+    <rect x="716" y="116" width="12" height="12" rx="2.5"/>
+    <rect x="740" y="124" width="12" height="12" rx="2.5"/>
+    <rect x="768" y="122" width="12" height="12" rx="2.5"/>
+    <rect x="784" y="138" width="12" height="12" rx="2.5"/>
+    <rect x="646" y="136" width="12" height="12" rx="2.5"/>
+    <rect x="666" y="146" width="12" height="12" rx="2.5"/>
+    <rect x="692" y="140" width="12" height="12" rx="2.5"/>
+    <rect x="716" y="146" width="12" height="12" rx="2.5"/>
+    <rect x="740" y="154" width="12" height="12" rx="2.5"/>
+    <rect x="768" y="156" width="12" height="12" rx="2.5"/>
+    <rect x="692" y="170" width="12" height="12" rx="2.5"/>
+    <rect x="716" y="176" width="12" height="12" rx="2.5"/>
+    <rect x="744" y="186" width="12" height="12" rx="2.5"/>
+    <rect x="772" y="184" width="12" height="12" rx="2.5"/>
+    <rect x="692" y="202" width="12" height="12" rx="2.5"/>
+    <rect x="720" y="208" width="12" height="12" rx="2.5"/>
+    <rect x="752" y="212" width="12" height="12" rx="2.5"/>
+    <rect x="780" y="210" width="12" height="12" rx="2.5"/>
+  </g>
+  <text x="721" y="264" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#282C34">Scan to join</text>
 </svg>

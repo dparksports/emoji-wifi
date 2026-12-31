@@ -53,7 +53,17 @@ scannable QR code, and can even join the network for you. It also reads WiFi
 QR codes back: scan one with your camera (Mac) or import an image (all
 platforms), and EmojiWifi parses it into SSID and password instantly.
 
-<img src="mac/docs/hero.svg" alt="EmojiWifi hero — an emoji SSID 🍕🚀🌌 next to a scannable QR code" width="880"/>
+<img src="mac/docs/hero.svg" alt="EmojiWifi hero — easy emoji Wi-Fi names, strong passwords, and scannable QR codes" width="880"/>
+
+<br><br>
+
+<img src="mac/docs/features.svg" alt="EmojiWifi highlights — effortless to use, smooth 120Hz native graphics engine, optimized memory, and offline privacy" width="880"/>
+
+## Why Native & Fast
+
+- **Effortless workflow** — pick from 1,364 curated emojis, generate an 8–63 character WPA3 password, and share or scan a QR code in seconds.
+- **Smooth rendering engine** — hardware-accelerated SwiftUI & Core Image on Mac, WPF on Windows, and Unicode block QR rendering in the terminal CLI.
+- **Optimized memory footprint** — pure compiled native apps with virtualized emoji grids and zero browser-runtime or Electron overhead.
 
 ## Why one repo
 

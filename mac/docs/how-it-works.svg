@@ -1,49 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="210" viewBox="0 0 880 210" role="img" aria-label="How it works: pick a style, tune the password, get the QR code, scan or join">
-  <style>
-    .t { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    .title { font-size: 15px; font-weight: 650; fill: #111827; }
-    .sub { font-size: 12px; fill: #6b7280; }
-    .num { font-size: 11px; font-weight: 700; fill: #ffffff; }
-    .emoji { font-size: 26px; }
-  </style>
-  <rect x="1" y="1" width="878" height="208" rx="18" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-label="How EmojiWifi works in three simple steps: Pick, Secure, Connect">
+  <defs>
+    <linearGradient id="titaniumBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5A606D"/>
+      <stop offset="52%" stop-color="#3D424D"/>
+      <stop offset="100%" stop-color="#262A32"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+
+  <!-- Titanium Backdrop -->
+  <rect x="0" y="0" width="960" height="300" rx="28" fill="url(#titaniumBg)"/>
+  <rect x="1.5" y="1.5" width="957" height="297" rx="26.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+
+  <text x="44" y="60" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#FAF8F2">Three Steps. Zero Friction.</text>
 
   <!-- Step 1 -->
-  <circle cx="128" cy="34" r="11" fill="#0A84FF"/>
-  <text x="128" y="38" text-anchor="middle" class="t num">1</text>
-  <circle cx="128" cy="88" r="34" fill="#0A84FF" fill-opacity="0.12"/>
-  <text x="128" y="97" text-anchor="middle" class="t emoji">🎲</text>
-  <text x="128" y="152" text-anchor="middle" class="t title">Pick a style</text>
-  <text x="128" y="174" text-anchor="middle" class="t sub">Combination · Single · Random</text>
-
-  <path d="M 226 80 l 14 8 l -14 8" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g filter="url(#cardShadow)">
+    <rect x="40" y="84" width="278" height="182" rx="20" fill="#FAF8F2"/>
+  </g>
+  <path d="M262 84 H296 V132 L279 120 L262 132 Z" fill="#FA5542"/>
+  <text x="279" y="110" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#FAF8F2">01</text>
+  <text x="66" y="142" font-size="38">🍕</text>
+  <text x="66" y="188" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#282C34">Pick a Name</text>
+  <text x="66" y="220" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#5F6572">1,364 emojis or combos.</text>
 
   <!-- Step 2 -->
-  <circle cx="336" cy="34" r="11" fill="#FF9500"/>
-  <text x="336" y="38" text-anchor="middle" class="t num">2</text>
-  <circle cx="336" cy="88" r="34" fill="#FF9500" fill-opacity="0.12"/>
-  <text x="336" y="97" text-anchor="middle" class="t emoji">🎚️</text>
-  <text x="336" y="152" text-anchor="middle" class="t title">Tune the password</text>
-  <text x="336" y="174" text-anchor="middle" class="t sub">Length &amp; character sets</text>
-
-  <path d="M 434 80 l 14 8 l -14 8" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g filter="url(#cardShadow)">
+    <rect x="341" y="84" width="278" height="182" rx="20" fill="#FAF8F2"/>
+  </g>
+  <path d="M563 84 H597 V132 L580 120 L563 132 Z" fill="#FA5542"/>
+  <text x="580" y="110" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#FAF8F2">02</text>
+  <text x="367" y="142" font-size="38">🔑</text>
+  <text x="367" y="188" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#282C34">Auto-Secure</text>
+  <text x="367" y="220" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#5F6572">8–63 char WPA3 password.</text>
 
   <!-- Step 3 -->
-  <circle cx="544" cy="34" r="11" fill="#AF52DE"/>
-  <text x="544" y="38" text-anchor="middle" class="t num">3</text>
-  <circle cx="544" cy="88" r="34" fill="#AF52DE" fill-opacity="0.12"/>
-  <text x="544" y="97" text-anchor="middle" class="t emoji">📲</text>
-  <text x="544" y="152" text-anchor="middle" class="t title">Get the QR code</text>
-  <text x="544" y="174" text-anchor="middle" class="t sub">Generated instantly</text>
-
-  <path d="M 642 80 l 14 8 l -14 8" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Step 4 -->
-  <circle cx="752" cy="34" r="11" fill="#34C759"/>
-  <text x="752" y="38" text-anchor="middle" class="t num">4</text>
-  <circle cx="752" cy="88" r="34" fill="#34C759" fill-opacity="0.12"/>
-  <text x="752" y="97" text-anchor="middle" class="t emoji">📶</text>
-  <text x="752" y="152" text-anchor="middle" class="t title">Scan or join</text>
-  <text x="752" y="174" text-anchor="middle" class="t sub">Scan with your phone, or</text>
-  <text x="752" y="192" text-anchor="middle" class="t sub">join from this Mac in one click</text>
+  <g filter="url(#cardShadow)">
+    <rect x="642" y="84" width="278" height="182" rx="20" fill="#FAF8F2"/>
+  </g>
+  <path d="M864 84 H898 V132 L881 120 L864 132 Z" fill="#FA5542"/>
+  <text x="881" y="110" text-anchor="middle" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="14" font-weight="800" fill="#FAF8F2">03</text>
+  <text x="668" y="142" font-size="38">📱</text>
+  <text x="668" y="188" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#282C34">Scan &amp; Join</text>
+  <text x="668" y="220" font-family="-apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#5F6572">Share QR or click Join.</text>
 </svg>
