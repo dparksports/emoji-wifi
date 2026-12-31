@@ -12,9 +12,10 @@ struct EmojiPickerView: View {
     @State private var searchText = ""
     @State private var selectedCategory = "All"
     @State private var hideUsed = false
+    @State private var hoveredEmojiID: String?
 
     private var categories: [String] {
-        return ["All"] + EmojiWiFiGenerator.catalogCategories
+        ["All"] + EmojiWiFiGenerator.catalogCategories
     }
 
     private var filteredEntries: [EmojiCatalogEntry] {
@@ -32,100 +33,159 @@ struct EmojiPickerView: View {
         return entries
     }
 
+    private var draftBytes: Int { draftName.utf8.count }
+    private var maxBytes: Int { EmojiWiFiGenerator.ssidMaxBytes }
+    private var isAtLimit: Bool { draftBytes >= maxBytes }
+
     var body: some View {
         VStack(spacing: 0) {
-            // Draft name bar
-            VStack(spacing: 10) {
-                HStack(spacing: 12) {
-                    Text(draftName.isEmpty ? "Tap emojis to build your WiFi name…" : draftName)
-                        .font(.system(.title3, design: .monospaced))
-                        .foregroundColor(draftName.isEmpty ? .secondary : .primary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .lineLimit(1)
-                    Text("\(draftName.utf8.count)/\(EmojiWiFiGenerator.ssidMaxBytes) bytes")
-                        .font(.caption)
-                        .foregroundColor(draftName.utf8.count >= EmojiWiFiGenerator.ssidMaxBytes ? .red : .secondary)
-                    Button(action: backspace) {
-                        Image(systemName: "delete.left").font(.title3)
-                    }.buttonStyle(.bordered).help("Remove last emoji")
-                    Button("Clear") { draftName = "" }
-                        .buttonStyle(.bordered).disabled(draftName.isEmpty)
-                    Button(action: { onUse(draftName) }) {
-                        Text("Use as WiFi Name").fontWeight(.semibold)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(draftName.isEmpty)
-                }
-            }
-            .padding()
-            .background(Color(NSColor.windowBackgroundColor))
-
+            draftBar
             Divider()
-
-            // Controls
-            VStack(spacing: 10) {
-                HStack(spacing: 16) {
-                    HStack {
-                        Image(systemName: "magnifyingglass").foregroundColor(.secondary)
-                        TextField("Search emojis by name (try \"pizza\")", text: $searchText)
-                            .textFieldStyle(PlainTextFieldStyle())
-                        if !searchText.isEmpty {
-                            Button("Clear") { searchText = "" }.buttonStyle(.bordered).controlSize(.small)
-                        }
-                    }
-                    .padding(8)
-                    .background(Color(NSColor.textBackgroundColor)).cornerRadius(6)
-
-                    Picker("Category", selection: $selectedCategory) {
-                        ForEach(categories, id: \.self) { Text($0).tag($0) }
-                    }
-                    .pickerStyle(.menu)
-                    .frame(width: 200)
-
-                    Toggle("Hide used", isOn: $hideUsed)
-                        .help("Hide emojis that already appear in one of your past network names")
-
-                    Spacer()
-
-                    Text("\(filteredEntries.count) emojis").font(.caption).foregroundColor(.secondary)
-                }
-                Text("Dimmed emojis already appear in one of your past network names.")
-                    .font(.caption).foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.horizontal).padding(.vertical, 10)
-            .background(Color(NSColor.windowBackgroundColor))
-
+            filterBar
             Divider()
-
-            // Emoji grid
-            if EmojiWiFiGenerator.catalog.isEmpty {
-                VStack(spacing: 12) {
-                    Spacer()
-                    Image(systemName: "exclamationmark.triangle").font(.system(size: 40)).foregroundColor(.orange)
-                    Text("Emoji catalog unavailable").font(.headline)
-                    Text("EmojiCatalog.json could not be loaded from the app bundle.").font(.body).foregroundColor(.secondary)
-                    Spacer()
-                }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 12), spacing: 6) {
-                        ForEach(filteredEntries) { entry in
-                            Button(action: { appendToDraft(entry.emoji) }) {
-                                Text(entry.emoji)
-                                    .font(.system(size: 26))
-                                    .frame(maxWidth: .infinity, minHeight: 36)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .opacity(usedEmojis.contains(entry.emoji) ? 0.25 : 1)
-                            .help(entry.name + (usedEmojis.contains(entry.emoji) ? " (already used)" : ""))
-                        }
-                    }.padding()
-                }
-            }
+            catalogContent
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(NSColor.controlBackgroundColor))
+        .background(.background)
+        .searchable(text: $searchText, placement: .toolbar, prompt: "Search emojis (e.g. pizza)")
+    }
+
+    // MARK: - Draft SSID Bar
+    private var draftBar: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Text(draftName.isEmpty ? "Tap emojis below to compose a WiFi name…" : draftName)
+                        .font(draftName.isEmpty ? .body : .system(size: 22))
+                        .foregroundStyle(draftName.isEmpty ? .secondary : .primary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Spacer()
+                    Text("\(draftBytes)/\(maxBytes) bytes")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(isAtLimit ? .red : .secondary)
+                }
+                ProgressView(value: Double(min(draftBytes, maxBytes)), total: Double(maxBytes))
+                    .tint(isAtLimit ? .red : .accentColor)
+                    .controlSize(.small)
+            }
+
+            HStack(spacing: 8) {
+                Button(action: backspace) {
+                    Image(systemName: "delete.left")
+                }
+                .buttonStyle(.bordered)
+                .disabled(draftName.isEmpty)
+                .help("Remove last emoji")
+                .accessibilityLabel("Remove last emoji")
+
+                Button("Clear") { draftName = "" }
+                    .buttonStyle(.bordered)
+                    .disabled(draftName.isEmpty)
+
+                Button("Use as WiFi Name") { onUse(draftName) }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(draftName.isEmpty)
+                    .keyboardShortcut(.return, modifiers: .command)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
+        .background(.regularMaterial)
+    }
+
+    // MARK: - Filter Bar
+    private var filterBar: some View {
+        HStack(spacing: 16) {
+            Picker("Category", selection: $selectedCategory) {
+                ForEach(categories, id: \.self) { Text($0).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: 220)
+
+            Toggle("Hide used", isOn: $hideUsed)
+                .help("Hide emojis that already appear in one of your past network names")
+
+            Spacer()
+
+            Text("\(filteredEntries.count) emojis")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+    }
+
+    // MARK: - Catalog Grid / Empty States
+    @ViewBuilder
+    private var catalogContent: some View {
+        if EmojiWiFiGenerator.catalog.isEmpty {
+            VStack(spacing: 10) {
+                Spacer()
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 36))
+                    .foregroundStyle(.orange)
+                Text("Emoji Catalog Unavailable")
+                    .font(.headline)
+                Text("EmojiCatalog.json could not be loaded from the app bundle.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if filteredEntries.isEmpty {
+            VStack(spacing: 10) {
+                Spacer()
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 32))
+                    .foregroundStyle(.secondary)
+                Text("No Matching Emojis")
+                    .font(.headline)
+                Text("Try a different search term or clear your category filter.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if !searchText.isEmpty || selectedCategory != "All" || hideUsed {
+                    Button("Reset Filters") {
+                        searchText = ""
+                        selectedCategory = "All"
+                        hideUsed = false
+                    }
+                    .buttonStyle(.bordered)
+                    .padding(.top, 4)
+                }
+                Spacer()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ScrollView {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 44, maximum: 52), spacing: 6)],
+                    spacing: 6
+                ) {
+                    ForEach(filteredEntries) { entry in
+                        let isUsed = usedEmojis.contains(entry.emoji)
+                        let isHovered = hoveredEmojiID == entry.id
+                        Button(action: { appendToDraft(entry.emoji) }) {
+                            Text(entry.emoji)
+                                .font(.system(size: 26))
+                                .frame(width: 44, height: 40)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(isHovered ? Color.accentColor.opacity(0.14) : Color.clear)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .opacity(isUsed ? 0.28 : 1.0)
+                        .onHover { hovering in
+                            hoveredEmojiID = hovering ? entry.id : nil
+                        }
+                        .help(entry.name + (isUsed ? " (already used)" : ""))
+                        .accessibilityLabel(entry.name + (isUsed ? ", already used" : ""))
+                    }
+                }
+                .padding(16)
+            }
+        }
     }
 
     private func appendToDraft(_ emoji: String) {

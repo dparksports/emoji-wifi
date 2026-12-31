@@ -3,489 +3,238 @@ import AppKit
 
 // MARK: - Main Content View
 struct ContentView: View {
-    @StateObject private var historyManager = HistoryManager()
-    @State private var generatedWiFiName = ""
-    @State private var generatedDescription = ""
-    @State private var generatedPassword = ""
-    @State private var passwordLength: Double = 62
-    @State private var includeUppercase = true
-    @State private var includeLowercase = true
-    @State private var includeNumbers = true
-    @State private var includeSpecialChars = true
-    @State private var selectedStyle = WiFiStyle.combination
-    @State private var selectedView: ViewTab = .generate
-    @State private var qrCodeImage: NSImage?
-    @State private var searchText = ""
-    @State private var joinStatusMessage = ""
-    @State private var showScanSuccessMessage = false
-    @State private var scanSuccessMessage = ""
-    @State private var showPasswordOptions = false
-    @State private var showCombinations = false
-    @State private var scanMode: ScanMode = .importImage
-    @State private var skipUsedEmojis = true
-    @State private var editingCredential: EditTarget?
+    @ObservedObject var appModel: AppModel
 
-    /// Which credential the edit sheet is open for.
-    enum EditTarget: String, Identifiable {
-        case name, password
-        var id: String { rawValue }
-    }
-
-    enum ViewTab: String, CaseIterable {
-        case generate = "Generate"
-        case picker = "Emoji Picker"
-        case scan = "Scan"
-        case history = "History"
-    }
-    
-    enum ScanMode: String, CaseIterable {
-        case importImage = "Import Image"
-        case liveCamera = "Live Camera"
-    }
-    
-    enum WiFiStyle: String, CaseIterable {
-        case combination = "Combination"
-        case single = "Single Emoji"
-        case random = "Random Length"
-    }
-    
     var body: some View {
-        NavigationView {
-            // Sidebar
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("EmojiWifi")
-                        .font(.largeTitle).fontWeight(.bold)
-                    Text("Generate WiFi names using only emojis")
-                        .font(.subheadline).foregroundColor(.secondary)
+        NavigationSplitView {
+            List(AppModel.ViewTab.allCases, selection: $appModel.selectedView) { tab in
+                Label(tab.rawValue, systemImage: tab.icon)
+                    .tag(tab)
+            }
+            .listStyle(.sidebar)
+            .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 260)
+            .safeAreaInset(edge: .bottom) {
+                if !appModel.generatedWiFiName.isEmpty {
+                    SidebarCurrentNetworkPill(appModel: appModel)
                 }
-                .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 30)
-                
-                Divider()
-                
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(ViewTab.allCases, id: \.self) { tab in
-                        NavigationButton(
-                            title: tab.rawValue,
-                            icon: iconForTab(tab),
-                            isSelected: selectedView == tab
-                        ) { selectedView = tab }
-                    }
-                }
-                .padding(.horizontal, 16).padding(.top, 20)
-                
-                Spacer()
-                
-                // Current WiFi in sidebar
-                if !generatedWiFiName.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Current WiFi").font(.headline).padding(.horizontal, 20)
-                        HStack {
-                            Text(generatedWiFiName).font(.system(.body, design: .monospaced)).padding(.horizontal, 20).padding(.vertical, 8)
-                            Spacer()
-                            Button(action: { copyToClipboard(generatedWiFiName) }) {
-                                Image(systemName: "doc.on.doc").font(.caption).foregroundColor(.secondary)
-                            }.buttonStyle(PlainButtonStyle()).padding(.trailing, 20)
+            }
+        } detail: {
+            detailContent
+                .navigationTitle(currentTitle)
+                .navigationSubtitle(currentSubtitle)
+                .toolbar {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        if appModel.selectedView == .generate {
+                            Button {
+                                appModel.showCombinations = true
+                            } label: {
+                                Label("Combinations", systemImage: "square.grid.3x3")
+                            }
+                            .help("Browse curated emoji combinations")
+
+                            Button {
+                                appModel.generateWiFiName()
+                            } label: {
+                                Label("Generate", systemImage: "sparkles")
+                            }
+                            .help("Generate a new Wi-Fi name (⌘R)")
                         }
-                        .background(RoundedRectangle(cornerRadius: 6).fill(Color.blue.opacity(0.1)))
-                        .padding(.horizontal, 20)
                     }
-                    .padding(.bottom, 20)
                 }
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Version 2026.12.13").font(.caption).foregroundColor(.secondary)
-                    Text("macOS WiFi Generator").font(.caption2).foregroundColor(.secondary)
-                }
-                .padding(.horizontal, 20).padding(.bottom, 20)
-            }
-            .frame(minWidth: 250, maxWidth: 300)
-            .background(Color(NSColor.controlBackgroundColor))
-            
-            // Main Content
-            Group {
-                switch selectedView {
-                case .generate: generateWiFiView
-                case .picker: emojiPickerView
-                case .scan: scanView
-                case .history: historyView
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(minWidth: 800, minHeight: 600)
-        .sheet(isPresented: $showCombinations) { combinationsSheet }
-        .sheet(item: $editingCredential) { target in
+        .frame(minWidth: 780, minHeight: 580)
+        .sheet(isPresented: $appModel.showCombinations) {
+            CombinationsSheet(appModel: appModel)
+        }
+        .sheet(item: $appModel.editingCredential) { target in
             CredentialEditSheet(
                 field: target == .name ? .name : .password,
-                initialValue: target == .name ? generatedWiFiName : generatedPassword,
+                initialValue: target == .name ? appModel.generatedWiFiName : appModel.generatedPassword,
                 onSave: { newValue in
-                    if target == .name { saveEditedName(newValue) } else { saveEditedPassword(newValue) }
+                    if target == .name {
+                        appModel.saveEditedName(newValue)
+                    } else {
+                        appModel.saveEditedPassword(newValue)
+                    }
                 }
             )
         }
-        .overlay(toastOverlay)
-        .onAppear { if generatedWiFiName.isEmpty { generateWiFiName() } }
-    }
-    
-    // MARK: - Generate View
-    private var generateWiFiView: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("WiFi Name Style").font(.headline)
-                    Picker("WiFi Style", selection: $selectedStyle) {
-                        ForEach(WiFiStyle.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }.pickerStyle(.segmented).frame(maxWidth: 400)
-                }.padding(.horizontal, 30).padding(.top, 30)
-                
-                HStack(spacing: 12) {
-                    Button(action: generateWiFiName) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "sparkles").font(.title3)
-                            Text("Generate WiFi Name").font(.headline)
-                        }
-                        .foregroundColor(.white).padding(.horizontal, 24).padding(.vertical, 12)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor))
-                    }.buttonStyle(PlainButtonStyle())
-                    
-                    Toggle("Skip emojis I've already used", isOn: $skipUsedEmojis)
-                        .help("Random names avoid emojis that appear in your past network names")
-                    
-                    Button("Browse Combinations") { showCombinations = true }
-                        .buttonStyle(.bordered)
-                }.padding(.bottom, 10)
-                
-                // Inline password options
-                DisclosureGroup("Password Options", isExpanded: $showPasswordOptions) {
-                    VStack(spacing: 10) {
-                        HStack {
-                            Text("Length: \(Int(passwordLength))").font(.subheadline)
-                            Slider(value: $passwordLength, in: 8...63, step: 1).frame(maxWidth: 250)
-                                .onChange(of: passwordLength) { _ in regeneratePassword() }
-                        }
-                        HStack(spacing: 16) {
-                            Toggle("A-Z", isOn: $includeUppercase).onChange(of: includeUppercase) { _ in regeneratePassword() }
-                            Toggle("a-z", isOn: $includeLowercase).onChange(of: includeLowercase) { _ in regeneratePassword() }
-                            Toggle("0-9", isOn: $includeNumbers).onChange(of: includeNumbers) { _ in regeneratePassword() }
-                            Toggle("!@#", isOn: $includeSpecialChars).onChange(of: includeSpecialChars) { _ in regeneratePassword() }
-                        }.font(.caption)
-                    }.padding(.top, 8)
-                }
-                .padding(12)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)))
-                .padding(.horizontal, 30).padding(.bottom, 10)
-            }
-            .frame(maxWidth: .infinity)
-            .background(Color(NSColor.windowBackgroundColor))
-            
-            Divider()
-            
-            // Results
-            ScrollView {
-                LazyVStack(spacing: 24) {
-                    if !generatedWiFiName.isEmpty {
-                        ResultCard(title: "WiFi Network Name", content: generatedWiFiName, description: generatedDescription, color: .blue, actionTitle: "Copy WiFi Name", editTitle: "Edit WiFi Name", onEdit: { editingCredential = .name }) { copyToClipboard(generatedWiFiName) }
-                    }
-                    if !generatedPassword.isEmpty {
-                        ResultCard(title: "WiFi Password", content: generatedPassword, description: "\(Int(passwordLength)) characters", color: .orange, actionTitle: "Copy Password", editTitle: "Edit WiFi Password", onEdit: { editingCredential = .password }) { copyToClipboard(generatedPassword) }
-                    }
-                    if !generatedWiFiName.isEmpty && !generatedPassword.isEmpty {
-                        QRCodeCard(wifiName: generatedWiFiName, password: generatedPassword, qrCodeImage: $qrCodeImage)
-                        
-                        // Join button
-                        HStack(spacing: 12) {
-                            Button(action: {
-                                joinStatusMessage = "Joining network..."
-                                WiFiJoiner.joinWiFi(ssid: generatedWiFiName, password: generatedPassword) { joinStatusMessage = $0 }
-                            }) {
-                                HStack(spacing: 6) { Image(systemName: "wifi"); Text("Join Network") }
-                                    .foregroundColor(.white).padding(.horizontal, 16).padding(.vertical, 8)
-                                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.green))
-                            }.buttonStyle(PlainButtonStyle())
-                        }
-                    }
-                    if !joinStatusMessage.isEmpty {
-                        Text(joinStatusMessage)
-                            .font(.body)
-                            .foregroundColor(joinStatusMessage.contains("✅") ? .green : joinStatusMessage.contains("❌") ? .red : .orange)
-                            .padding().background(RoundedRectangle(cornerRadius: 8).fill(Color.gray.opacity(0.1)))
-                    }
-                }
-                .padding(.horizontal, 30).padding(.vertical, 20)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(NSColor.controlBackgroundColor))
-        }
-        .onChange(of: generatedWiFiName) { _ in if !generatedPassword.isEmpty { generateQRCode() } }
-        .onChange(of: generatedPassword) { _ in if !generatedWiFiName.isEmpty { generateQRCode() } }
-    }
-    
-    // MARK: - Emoji Picker View
-    private var emojiPickerView: some View {
-        EmojiPickerView(usedEmojis: usedEmojis) { name in
-            finalizeSelection(name: name, description: "Custom emoji name")
-            selectedView = .generate
-        }
-    }
-    
-    // MARK: - Scan View
-    private var scanView: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 16) {
-                HStack { Text("Scan QR Code").font(.title).fontWeight(.bold); Spacer() }
-                Picker("Scan Mode", selection: $scanMode) {
-                    ForEach(ScanMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.segmented).frame(maxWidth: 300)
-            }
-            .padding().background(Color(NSColor.windowBackgroundColor))
-            
-            Divider()
-            
-            if scanMode == .importImage {
-                ImportQRCodeImageView(
-                    onQRCodeScanned: { handleScannedQR($0, source: "imported") },
-                    onJoinStatusUpdated: { joinStatusMessage = $0 }
+        .overlay(alignment: .bottom) {
+            if let message = appModel.toastMessage {
+                Label(
+                    message,
+                    systemImage: appModel.toastIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
                 )
-            } else {
-                LiveScanQRCodeView(
-                    onQRCodeScanned: { handleScannedQR($0, source: "scanned") },
-                    onJoinStatusUpdated: { joinStatusMessage = $0 }
+                .font(.callout.weight(.medium))
+                .foregroundStyle(appModel.toastIsError ? .red : .primary)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(.regularMaterial, in: Capsule())
+                .overlay(
+                    Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1)
                 )
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+                .padding(.bottom, 22)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(NSColor.controlBackgroundColor))
-    }
-    
-    // MARK: - History View
-    private var historyView: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("History").font(.title).fontWeight(.bold)
-                Spacer()
-                if !historyManager.entries.isEmpty {
-                    Button("Clear All") { historyManager.clearAll() }
-                        .buttonStyle(.bordered).controlSize(.small).foregroundColor(.red)
-                }
-            }
-            .padding().background(Color(NSColor.windowBackgroundColor))
-            
-            Divider()
-            
-            if historyManager.entries.isEmpty {
-                VStack(spacing: 16) {
-                    Spacer()
-                    Image(systemName: "clock.arrow.circlepath").font(.system(size: 48)).foregroundColor(.secondary)
-                    Text("No history yet").font(.headline).foregroundColor(.secondary)
-                    Text("Generated and scanned WiFi networks will appear here").font(.body).foregroundColor(.secondary)
-                    Spacer()
-                }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: 12) {
-                        ForEach(historyManager.entries) { entry in
-                            HStack(spacing: 16) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(entry.wifiName).font(.title2)
-                                    Text(entry.description).font(.caption).foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                
-                                Text(entry.source).font(.caption2)
-                                    .padding(.horizontal, 8).padding(.vertical, 3)
-                                    .background(RoundedRectangle(cornerRadius: 4).fill(badgeColor(entry.source).opacity(0.15)))
-                                    .foregroundColor(badgeColor(entry.source))
-                                
-                                Text(entry.timestamp, style: .relative).font(.caption).foregroundColor(.secondary).frame(width: 80, alignment: .trailing)
-                                
-                                HStack(spacing: 8) {
-                                    Button(action: { reuse(entry) }) { Image(systemName: "arrow.uturn.left").font(.caption) }
-                                        .buttonStyle(.bordered).controlSize(.mini).help("Reuse")
-                                    Button(action: { copyToClipboard(entry.wifiName) }) { Image(systemName: "doc.on.doc").font(.caption) }
-                                        .buttonStyle(.bordered).controlSize(.mini).help("Copy")
-                                    Button(action: { historyManager.deleteEntry(entry) }) { Image(systemName: "trash").font(.caption).foregroundColor(.red) }
-                                        .buttonStyle(.bordered).controlSize(.mini).help("Delete")
-                                }
-                            }
-                            .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 8).fill(Color(NSColor.controlBackgroundColor)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(NSColor.separatorColor), lineWidth: 1)))
-                        }
-                    }.padding()
-                }
+        .onAppear {
+            if appModel.generatedWiFiName.isEmpty {
+                appModel.generateWiFiName()
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(NSColor.controlBackgroundColor))
-    }
-    
-    // MARK: - Combinations Sheet
-    private var combinationsSheet: some View {
-        VStack(spacing: 16) {
-            HStack {
-                Text("All Emoji Combinations").font(.title2).fontWeight(.bold)
-                Spacer()
-                Button("Done") { showCombinations = false }.buttonStyle(.bordered)
-            }.padding()
-            
-            HStack {
-                Image(systemName: "magnifyingglass").foregroundColor(.secondary)
-                TextField("Search...", text: $searchText).textFieldStyle(PlainTextFieldStyle()).padding(8).background(Color(NSColor.textBackgroundColor)).cornerRadius(6)
-                if !searchText.isEmpty { Button("Clear") { searchText = "" }.buttonStyle(.bordered).controlSize(.small) }
-            }.padding(.horizontal)
-            
-            ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 15), count: 3), spacing: 15) {
-                    ForEach(filteredCombinations, id: \.name) { combo in
-                        VStack(spacing: 8) {
-                            Text(combo.emojis).font(.system(size: 24)).padding(8).background(Color.blue.opacity(0.1)).cornerRadius(8)
-                            Text(combo.name).font(.caption).foregroundColor(.secondary)
-                        }
-                        .padding(10).background(Color.gray.opacity(0.05)).cornerRadius(8)
-                        .onTapGesture { finalizeSelection(name: combo.emojis, description: combo.name); copyToClipboard(combo.emojis); showCombinations = false; selectedView = .generate }
-                    }
-                }.padding()
-            }
-        }
-        .frame(minWidth: 600, minHeight: 500)
-        .onAppear { searchText = "" }
-    }
-    
-    // MARK: - Toast Overlay
-    private var toastOverlay: some View {
-        Group {
-            if showScanSuccessMessage {
-                VStack { Spacer(); HStack { Spacer(); Text(scanSuccessMessage).font(.headline).foregroundColor(.white).padding().background(Color.green).cornerRadius(8).shadow(radius: 5); Spacer() }.padding(.bottom, 50) }
-            }
-        }
-    }
-    
-    // MARK: - Helpers
-    private var usedEmojis: Set<String> {
-        EmojiWiFiGenerator.findUsedEmojis(in: historyManager.entries.map { $0.wifiName })
-    }
-    
-    private var filteredCombinations: [(name: String, emojis: String)] {
-        searchText.isEmpty ? EmojiWiFiGenerator.getAllCombinations() :
-            EmojiWiFiGenerator.getAllCombinations().filter { $0.name.lowercased().contains(searchText.lowercased()) || $0.emojis.contains(searchText) }
-    }
-    
-    private func iconForTab(_ tab: ViewTab) -> String {
-        switch tab { case .generate: return "sparkles"; case .picker: return "face.smiling"; case .scan: return "qrcode.viewfinder"; case .history: return "clock.arrow.circlepath" }
-    }
-    
-    private func badgeColor(_ source: String) -> Color {
-        source == "generated" ? .blue : source == "scanned" ? .green : .orange
-    }
-    
-    private func reuse(_ entry: WiFiHistoryEntry) {
-        generatedWiFiName = entry.wifiName; generatedPassword = entry.password
-        generatedDescription = entry.description; generateQRCode(); selectedView = .generate
-    }
-    
-    private func handleScannedQR(_ qrString: String, source: String) {
-        let (ssid, password) = QRCodeGenerator.parseWiFiQRCode(qrString)
-        if let s = ssid { generatedWiFiName = s; generatedDescription = "\(source == "imported" ? "Imported" : "Scanned") from QR code" }
-        if let p = password { generatedPassword = p }
-        generateQRCode()
-        if let s = ssid, let p = password {
-            historyManager.addEntry(wifiName: s, password: p, description: "\(source == "imported" ? "Imported" : "Scanned") from QR code", source: source)
-        }
-        selectedView = .generate
-        scanSuccessMessage = "✅ QR Code \(source)!"
-        showScanSuccessMessage = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { showScanSuccessMessage = false }
-    }
-    
-    private func regeneratePassword() {
-        if !generatedWiFiName.isEmpty {
-            generatedPassword = PasswordGenerator.generateWiFiPassword(length: Int(passwordLength), includeUppercase: includeUppercase, includeLowercase: includeLowercase, includeNumbers: includeNumbers, includeSpecialChars: includeSpecialChars)
-        }
-    }
-    
-    private func generateWiFiName() {
-        let used = skipUsedEmojis ? usedEmojis : []
-        switch selectedStyle {
-        case .combination:
-            let combo = EmojiWiFiGenerator.getRandomCombination()
-            finalizeSelection(name: combo.emojis, description: combo.name)
-        case .single:
-            let emoji = EmojiWiFiGenerator.generateSingleEmojiWiFiName(excluding: used)
-            finalizeSelection(name: emoji, description: EmojiWiFiGenerator.getSingleEmojiDescription(emoji))
-        case .random:
-            let name = EmojiWiFiGenerator.generateRandomLengthEmojiWiFiName(excluding: used)
-            finalizeSelection(name: name, description: "Random combination of emojis")
-        }
-    }
-    
-    /// Applies a chosen name: fresh password, QR code, and a history entry.
-    private func finalizeSelection(name: String, description: String) {
-        generatedWiFiName = name
-        generatedDescription = description
-        generatedPassword = PasswordGenerator.generateWiFiPassword(length: Int(passwordLength), includeUppercase: includeUppercase, includeLowercase: includeLowercase, includeNumbers: includeNumbers, includeSpecialChars: includeSpecialChars)
-        generateQRCode()
-        historyManager.addEntry(wifiName: name, password: generatedPassword, description: description, source: "generated")
     }
 
-    /// Saves a hand-entered network name (CredentialEditSheet → editingCredential).
-    /// The password is left untouched — name and password edit independently.
-    /// QR code refreshes via onChange(of: generatedWiFiName).
-    private func saveEditedName(_ newName: String) {
-        generatedWiFiName = newName
-        generatedDescription = "Custom name"
-        historyManager.addEntry(wifiName: newName, password: generatedPassword, description: "Custom name", source: "edited")
-    }
-
-    /// Saves a hand-entered password. QR code refreshes via onChange(of: generatedPassword).
-    private func saveEditedPassword(_ newPassword: String) {
-        generatedPassword = newPassword
-        historyManager.addEntry(wifiName: generatedWiFiName, password: newPassword, description: generatedDescription, source: "edited")
-    }
-    
-    private func generateQRCode() {
-        if !generatedWiFiName.isEmpty && !generatedPassword.isEmpty {
-            qrCodeImage = QRCodeGenerator.generateWiFiQRCode(ssid: generatedWiFiName, password: generatedPassword)
+    @ViewBuilder
+    private var detailContent: some View {
+        switch appModel.selectedView ?? .generate {
+        case .generate:
+            GenerateView(appModel: appModel)
+        case .picker:
+            EmojiPickerView(usedEmojis: appModel.usedEmojis) { name in
+                appModel.finalizeSelection(name: name, description: "Custom emoji name")
+                appModel.selectedView = .generate
+            }
+        case .scan:
+            ScanView(appModel: appModel)
+        case .history:
+            HistoryView(appModel: appModel)
         }
     }
-    
-    private func copyToClipboard(_ text: String) {
-        let pb = NSPasteboard.general; pb.clearContents(); pb.setString(text, forType: .string)
+
+    private var currentTitle: String {
+        (appModel.selectedView ?? .generate).rawValue
+    }
+
+    private var currentSubtitle: String {
+        switch appModel.selectedView ?? .generate {
+        case .generate:
+            return appModel.generatedWiFiName.isEmpty ? "Create an emoji Wi-Fi network" : "Active: \(appModel.generatedWiFiName)"
+        case .picker:
+            return "\(EmojiWiFiGenerator.catalog.count) emojis available"
+        case .scan:
+            return "Import or scan a Wi-Fi QR code"
+        case .history:
+            let count = appModel.historyManager.entries.count
+            return count == 1 ? "1 saved network" : "\(count) saved networks"
+        }
     }
 }
 
-// MARK: - QR Code Full View
-struct QRCodeView: View {
-    let wifiName: String; let password: String
-    @Environment(\.presentationMode) var presentationMode
-    @State private var qrCodeImage: NSImage?
-    
+// MARK: - Sidebar Current Network Pill
+private struct SidebarCurrentNetworkPill: View {
+    @ObservedObject var appModel: AppModel
+
     var body: some View {
-        VStack(spacing: 20) {
-            HStack { Spacer(); Button(action: { presentationMode.wrappedValue.dismiss() }) { Image(systemName: "xmark.circle.fill").font(.title2) }.buttonStyle(PlainButtonStyle()) }
-            Text("WiFi QR Code").font(.largeTitle).fontWeight(.bold)
-            Text(wifiName).font(.title)
-            if let img = qrCodeImage {
-                Image(nsImage: img).interpolation(.none).resizable().aspectRatio(contentMode: .fit).frame(width: 300, height: 300).background(Color.white).cornerRadius(16).shadow(radius: 10)
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Active Network")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Text(appModel.generatedWiFiName)
+                    .font(.body)
+                    .lineLimit(1)
             }
-            Text("Password: \(password)").font(.system(.body, design: .monospaced)).foregroundColor(.secondary)
             Spacer()
-            Button("Close") { presentationMode.wrappedValue.dismiss() }.buttonStyle(.bordered).padding(.bottom)
+            Button {
+                appModel.copyToClipboard(appModel.generatedWiFiName, label: "WiFi Name")
+            } label: {
+                Image(systemName: "doc.on.doc")
+            }
+            .buttonStyle(.borderless)
+            .help("Copy active Wi-Fi name")
         }
-        .frame(minWidth: 500, maxWidth: 600, minHeight: 600)
-        .padding(20)
-        .onAppear { qrCodeImage = QRCodeGenerator.generateWiFiQRCode(ssid: wifiName, password: password) }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(.quaternary.opacity(0.6))
+        )
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
     }
 }
 
 // MARK: - App Entry Point
 @main
 struct EmojiWifiApp: App {
-    init() { EmojiWiFiGenerator.initializeFromCSV() }
+    @StateObject private var appModel = AppModel()
+
+    init() {
+        EmojiWiFiGenerator.initializeFromCSV()
+    }
+
     var body: some Scene {
-        WindowGroup { ContentView() }
-            .windowStyle(.titleBar)
-            .windowResizability(.contentMinSize)
-            .defaultSize(width: 800, height: 600)
-            .commands { CommandGroup(replacing: .newItem) { }; CommandGroup(replacing: .help) { } }
+        WindowGroup {
+            ContentView(appModel: appModel)
+        }
+        .windowStyle(.titleBar)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 940, height: 660)
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("Generate New Wi-Fi Name") {
+                    appModel.generateWiFiName()
+                }
+                .keyboardShortcut("r", modifiers: .command)
+            }
+            CommandGroup(after: .pasteboard) {
+                Divider()
+                Button("Copy Wi-Fi Name") {
+                    appModel.copyToClipboard(appModel.generatedWiFiName, label: "WiFi Name")
+                }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .disabled(appModel.generatedWiFiName.isEmpty)
+
+                Button("Copy Password") {
+                    appModel.copyToClipboard(appModel.generatedPassword, label: "Password")
+                }
+                .keyboardShortcut("c", modifiers: [.command, .option])
+                .disabled(appModel.generatedPassword.isEmpty)
+            }
+            CommandMenu("Navigate") {
+                Button("Generate") { appModel.selectedView = .generate }
+                    .keyboardShortcut("1", modifiers: .command)
+                Button("Emoji Picker") { appModel.selectedView = .picker }
+                    .keyboardShortcut("2", modifiers: .command)
+                Button("Scan QR Code") { appModel.selectedView = .scan }
+                    .keyboardShortcut("3", modifiers: .command)
+                Button("History") { appModel.selectedView = .history }
+                    .keyboardShortcut("4", modifiers: .command)
+            }
+        }
+
+        Settings {
+            SettingsView(appModel: appModel)
+        }
+
+        MenuBarExtra(
+            appModel.generatedWiFiName.isEmpty ? "EmojiWifi" : appModel.generatedWiFiName,
+            systemImage: "wifi"
+        ) {
+            if !appModel.generatedWiFiName.isEmpty {
+                Text("Network: \(appModel.generatedWiFiName)")
+                Button("Copy Wi-Fi Name") {
+                    appModel.copyToClipboard(appModel.generatedWiFiName, label: "WiFi Name")
+                }
+                Button("Copy Password") {
+                    appModel.copyToClipboard(appModel.generatedPassword, label: "Password")
+                }
+                Button("Copy QR Code") {
+                    appModel.copyQRCodeToClipboard()
+                }
+                Divider()
+            }
+            Button("Generate New") {
+                appModel.generateWiFiName()
+            }
+            Button("Open EmojiWifi") {
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            Divider()
+            Button("Quit EmojiWifi") {
+                NSApp.terminate(nil)
+            }
+        }
     }
 }
