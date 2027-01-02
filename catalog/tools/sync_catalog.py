@@ -11,8 +11,10 @@ CLI's curated-singles menu gets the full pool with descriptions:
 
   mac/Sources/EmojiWifi/EmojiCatalog.json   (SPM resource, byte copy)
   windows/Services/EmojiCatalog.json        (embedded resource, byte copy)
+  android/app/src/main/assets/EmojiCatalog.json  (APK asset, byte copy)
   mac/Sources/EmojiWifi/combos.csv          (byte copy)
   ubuntu/combos.csv                         (byte copy)
+  android/app/src/main/assets/combos.csv    (byte copy)
   ubuntu/single.csv                         (generated: "emoji","name" rows)
 
 sync_catalog.py --check makes no changes; it exits non-zero when any copy
@@ -32,10 +34,12 @@ COMBOS = REPO_ROOT / "catalog" / "combos.csv"
 CATALOG_COPIES = [
     REPO_ROOT / "mac" / "Sources" / "EmojiWifi" / "EmojiCatalog.json",
     REPO_ROOT / "windows" / "Services" / "EmojiCatalog.json",
+    REPO_ROOT / "android" / "app" / "src" / "main" / "assets" / "EmojiCatalog.json",
 ]
 COMBOS_COPIES = [
     REPO_ROOT / "mac" / "Sources" / "EmojiWifi" / "combos.csv",
     REPO_ROOT / "ubuntu" / "combos.csv",
+    REPO_ROOT / "android" / "app" / "src" / "main" / "assets" / "combos.csv",
 ]
 UBUNTU_SINGLES = REPO_ROOT / "ubuntu" / "single.csv"
 
@@ -75,12 +79,17 @@ def main() -> int:
     generated[COMBOS] = combos_text
     generated[UBUNTU_SINGLES] = ubuntu_csv(catalog_text)
 
-    drift = [path for path, content in generated.items() if path.read_text(encoding="utf-8") != content]
+    def drifted(path: Path, content: str) -> bool:
+        # A missing per-app copy is drift too (e.g. first sync of a new app).
+        return not path.exists() or path.read_text(encoding="utf-8") != content
+
+    drift = [path for path, content in generated.items() if drifted(path, content)]
 
     if check_only:
         if drift:
             for path in drift:
-                print(f"DRIFT: {path.relative_to(REPO_ROOT)} differs from catalog/")
+                state = "differs from catalog/" if path.exists() else "is missing"
+                print(f"DRIFT: {path.relative_to(REPO_ROOT)} {state}")
             print("Run: python3 -I catalog/tools/sync_catalog.py")
             return 1
         print(f"OK: all catalog copies match ({len(json.loads(catalog_text))} emojis, "
@@ -88,6 +97,7 @@ def main() -> int:
         return 0
 
     for path, content in generated.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
     for path in generated:
         print(f"synced {path.relative_to(REPO_ROOT)}")

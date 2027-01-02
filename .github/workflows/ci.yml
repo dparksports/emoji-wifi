@@ -81,3 +81,30 @@ jobs:
           assert len(combos) > 50, f'combos shrank: {len(combos)-1}'
           print(f'{len(singles)-1} singles, {len(combos)-1} combos OK')
           "
+
+  android:
+    name: Android — test & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      # The committed wrapper pins Gradle 8.10.2, matching AGP 8.7.3.
+      - name: Run unit tests (includes shared core/vectors conformance)
+        working-directory: android
+        run: ./gradlew test
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EmojiWifi-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk

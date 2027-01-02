@@ -4,7 +4,7 @@
 
 # EmojiWifi
 
-**WiFi names & passwords made entirely of emoji — one codebase, three native apps.**
+**WiFi names & passwords made entirely of emoji — one codebase, four native apps.**
 
 Give your WiFi a personality: `🍕🚀🌌` instead of `FritzBox4711_5GHz`. Pick a fun
 emoji name, get a strong password, share a scannable QR code. Free, offline,
@@ -14,23 +14,24 @@ open source.
 
 **[⬇️ Download EmojiWifi for Mac](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg)**
 
-macOS 13 or later · [zip instead](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip) · [SHA-256 checksums](https://github.com/dparksports/emoji-wifi/releases) · [Windows & Ubuntu downloads](https://github.com/dparksports/emoji-wifi/releases)
+macOS 13 or later · [zip instead](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip) · [SHA-256 checksums](https://github.com/dparksports/emoji-wifi/releases) · [Windows, Ubuntu & Android downloads](https://github.com/dparksports/emoji-wifi/releases)
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple&logoColor=white)
+![Android 8+](https://img.shields.io/badge/Android-8.0%2B-green?logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
 
 </div>
 
 ## Downloads
 
-| | 🍎 [Mac](mac/) | 🪟 [Windows](windows/) | 🐧 [Ubuntu](ubuntu/) |
-|---|---|---|---|
-| **App** | SwiftUI (camera scan, auto-join) | WPF (.NET 8, self-contained exe) | Terminal CLI (`nmcli` auto-join) |
-| **Download** | [.dmg](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg) · [.zip](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip) | [Releases page](https://github.com/dparksports/emoji-wifi/releases) | [Releases page](https://github.com/dparksports/emoji-wifi/releases) |
+| | 🍎 [Mac](mac/) | 🪟 [Windows](windows/) | 🐧 [Ubuntu](ubuntu/) | 🤖 [Android](android/) |
+|---|---|---|---|---|
+| **App** | SwiftUI (camera scan, auto-join) | WPF (.NET 8, self-contained exe) | Terminal CLI (`nmcli` auto-join) | Jetpack Compose (Kotlin, camera scan) |
+| **Download** | [.dmg](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.dmg) · [.zip](https://github.com/dparksports/emoji-wifi/releases/latest/download/EmojiWifi.zip) | [Releases page](https://github.com/dparksports/emoji-wifi/releases) | [Releases page](https://github.com/dparksports/emoji-wifi/releases) | [Releases page](https://github.com/dparksports/emoji-wifi/releases) |
 
-The Windows and Ubuntu files carry the version in their names, so they live on
-the [Releases page](https://github.com/dparksports/emoji-wifi/releases) — next
-to a SHA-256 checksum for every file.
+The Windows, Ubuntu, and Android files carry the version in their names, so
+they live on the [Releases page](https://github.com/dparksports/emoji-wifi/releases)
+— next to a SHA-256 checksum for every file.
 
 ## Install on Mac
 
@@ -62,12 +63,12 @@ platforms), and EmojiWifi parses it into SSID and password instantly.
 ## Why Native & Fast
 
 - **Effortless workflow** — pick from 1,364 curated emojis, generate an 8–63 character WPA3 password, and share or scan a QR code in seconds.
-- **Smooth rendering engine** — hardware-accelerated SwiftUI & Core Image on Mac, WPF on Windows, and Unicode block QR rendering in the terminal CLI.
+- **Smooth rendering engine** — hardware-accelerated SwiftUI & Core Image on Mac, WPF on Windows, Jetpack Compose on Android, and Unicode block QR rendering in the terminal CLI.
 - **Optimized memory footprint** — pure compiled native apps with virtualized emoji grids and zero browser-runtime or Electron overhead.
 
 ## Why one repo
 
-All three apps share the same emoji catalog and the same behavioral spec, so
+All four apps share the same emoji catalog and the same behavioral spec, so
 they live together and ship together from one release page:
 
 - **`catalog/`** — the canonical emoji catalog (`EmojiCatalog.json`, 1,364
@@ -78,11 +79,12 @@ they live together and ship together from one release page:
 - **`core/`** — the behavioral contract: `spec.md` (QR payload escaping,
   SSID/password rules) and `vectors/wifi-payload.json`, a shared test-vector
   set that the Swift, C#, and any future implementations must all pass.
-- **`mac/`**, **`windows/`**, **`ubuntu/`** — the native apps, each with its
-  own README, tests, and build tooling.
+- **`mac/`**, **`windows/`**, **`ubuntu/`**, **`android/`** — the native
+  apps, each with its own README, tests, and build tooling.
 
-Each app keeps its platform-native feel — SwiftUI, WPF, and terminal — while
-the data and logic they share stay provably identical.
+Each app keeps its platform-native feel — SwiftUI, WPF, terminal, and
+Jetpack Compose — while the data and logic they share stay provably
+identical.
 
 ## Development
 
@@ -96,6 +98,7 @@ cd emoji-wifi
 | 🍎 Mac | `cd mac && swift test` | `cd mac && ./build-app.sh` |
 | 🪟 Windows | `dotnet test windows/EmojiWifiWindows.sln` | `dotnet publish windows/EmojiWifiWindows.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true` |
 | 🐧 Ubuntu | `python3 -m py_compile ubuntu/emoji_wifi_cli.py` | run `python3 ubuntu/emoji_wifi_cli.py` (needs `pip install -r ubuntu/requirements.txt`) |
+| 🤖 Android | `cd android && ./gradlew test` | `cd android && ./gradlew assembleRelease` (JDK 17 + Android SDK 35; see [android/README.md](android/README.md)) |
 
 **Changing the emoji catalog:** edit `catalog/`, then run
 `python3 -I catalog/tools/sync_catalog.py` to refresh every app copy — commit
@@ -110,10 +113,11 @@ consume the same file, so one vector change validates every platform.
 
 ## Releases
 
-Tag a commit with `v*` and GitHub Actions builds and attaches all three
-artifacts to a single release: `EmojiWifi.zip`/`.dmg` (macOS),
-`EmojiWifiWindows_<tag>_Clean.zip` (Windows), and `emoji-wifi-cli_<tag>.zip`
-(Ubuntu), each with a SHA-256 checksum.
+Tag a commit with `v*` and GitHub Actions builds and attaches all four
+platforms' artifacts to a single release: `EmojiWifi.zip`/`.dmg` (macOS),
+`EmojiWifiWindows_<tag>_Clean.zip` (Windows), `emoji-wifi-cli_<tag>.zip`
+(Ubuntu), and `EmojiWifiAndroid_<tag>.apk` (Android), each with a SHA-256
+checksum.
 
 ---
 

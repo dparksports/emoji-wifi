@@ -6,6 +6,26 @@ file. Per-app history lives in `mac/CHANGELOG.md` and
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are date-based (`YYYY.M.D`).
 
+## [2027.1.1] — tag `v2027.1.1`
+
+### Added
+- **Android: the fourth EmojiWifi app** — a Kotlin + Jetpack Compose MVP
+  (`android/`) for phones on Android 8.0+: emoji network names from the
+  shared 1,364-emoji catalog (combination / single / random-length styles,
+  32-byte SSID budget enforced), 8–63-character passwords with per-class
+  toggles (cryptographic RNG, symbol pool avoids the QR escape set), a
+  scannable `WIFI:` QR code, offline camera scanning (CameraX + ZXing, no
+  Play Services) that parses SSID and password back out, and a 50-entry
+  history. The release workflow now ships `EmojiWifiAndroid_<tag>.apk` — a
+  debug-signed, sideloadable APK — alongside the other platforms.
+- **Android: shared-contract conformance** — the Kotlin QR payload port
+  (`android/.../WiFiQRPayload.kt`, mirroring the Swift reference) passes the
+  shared vectors in `core/vectors/wifi-payload.json`, and the Android unit
+  suite validates the catalog (pool size, uniqueness, 32-byte budget,
+  deterministic themed combos, asset drift). The catalog sync script now
+  copies the catalog and combos into `android/app/src/main/assets/`, and CI
+  runs an Android job (tests + debug APK) on every push.
+
 ## [2026.12.23] — tag `v2026.12.23`
 
 ### Changed

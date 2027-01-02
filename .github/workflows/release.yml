@@ -112,9 +112,47 @@ jobs:
             emoji-wifi-cli_*.zip
             emoji-wifi-cli_*.zip.sha256
 
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Run tests (includes shared core/vectors conformance)
+        working-directory: android
+        run: ./gradlew test
+
+      # Debug-signed release APK: sideloadable without a signing key.
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease
+
+      # TODO: Play Store AAB (needs a Play developer account):
+      # ./gradlew :app:bundleRelease
+      #   → android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Package APK + checksum
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "EmojiWifiAndroid_${{ github.ref_name }}.apk"
+          shasum -a 256 "EmojiWifiAndroid_${{ github.ref_name }}.apk" > "EmojiWifiAndroid_${{ github.ref_name }}.apk.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: |
+            EmojiWifiAndroid_*.apk
+            EmojiWifiAndroid_*.apk.sha256
+
   publish:
     name: Attach artifacts to GitHub release
-    needs: [macos, windows, ubuntu]
+    needs: [macos, windows, ubuntu, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -128,4 +166,5 @@ jobs:
             artifacts/release-macos/*
             artifacts/release-windows/*
             artifacts/release-ubuntu/*
+            artifacts/release-android/*
           generate_release_notes: true
