@@ -105,7 +105,7 @@ cd emoji-wifi
 them together. To regenerate from Unicode data:
 `python3 -I catalog/tools/generate_emoji_catalog.py`. CI enforces consistency
 (`--check`), runs each platform's tests (including the shared QR-payload
-vectors), and builds all three artifacts.
+vectors), and builds all four artifacts.
 
 **Changing QR payload or password behavior:** update `core/spec.md` and add a
 case to `core/vectors/wifi-payload.json` — both the Swift and C# suites

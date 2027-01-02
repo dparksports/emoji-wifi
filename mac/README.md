@@ -135,32 +135,33 @@ emoji-wifi/
 │   └── docs/                   # Infographics used in this README
 ├── windows/                    # 🪟 WPF app (same catalog, same payload spec)
 ├── ubuntu/                     # 🐧 terminal CLI (same catalog)
-└── .github/workflows/          # unified CI + release for all three
+├── android/                    # 🤖 Kotlin/Compose app (same catalog, same payload spec)
+└── .github/workflows/          # unified CI + release for all four
 ```
 
 The emoji catalog is generated from Unicode's official `emoji-test.txt` by
 `catalog/tools/generate_emoji_catalog.py` and synced to every app by
-`catalog/tools/sync_catalog.py` — all three apps share the exact same
+`catalog/tools/sync_catalog.py` — all four apps share the exact same
 filtered catalog, and CI fails if the copies drift.
 
 ## The EmojiWifi family
 
-EmojiWifi exists on three platforms, kept consistent on purpose:
+EmojiWifi exists on four platforms, kept consistent on purpose:
 
-| | 🍎 Mac | 🪟 [Windows](../windows) | 🐧 [Ubuntu](../ubuntu) |
-|---|---|---|---|
-| Emoji pool | 1,364 | 1,364 | 1,364 |
-| Categories + search picker | ✅ | ✅ | — |
-| Used-emoji dimming / skip-used | ✅ | ✅ | — |
-| Themed combinations | ✅ | ✅ | — |
-| Strong passwords (8–63, class-guaranteed) | ✅ | ✅ | ✅ |
-| Edit name & password by hand | ✅ | name only | — |
-| Escaped WiFi QR payloads | ✅ | ✅ | — |
-| Scan: image import | ✅ | ✅ | ✅ |
-| Scan: live camera | ✅ | — | — |
-| **Auto Join network** | ✅ | — | ✅ |
-| Offline, no telemetry | ✅ | ✅ | ✅ |
-| Install size | ~5 MB | ~70 MB | tiny |
+| | 🍎 Mac | 🪟 [Windows](../windows) | 🐧 [Ubuntu](../ubuntu) | 🤖 [Android](../android) |
+|---|---|---|---|---|
+| Emoji pool | 1,364 | 1,364 | 1,364 | 1,364 |
+| Categories + search picker | ✅ | ✅ | — | — |
+| Used-emoji dimming / skip-used | ✅ | ✅ | — | ✅ |
+| Themed combinations | ✅ | ✅ | — | ✅ |
+| Strong passwords (8–63, class-guaranteed) | ✅ | ✅ | ✅ | ✅ |
+| Edit name & password by hand | ✅ | name only | — | ✅ |
+| Escaped WiFi QR payloads | ✅ | ✅ | — | ✅ |
+| Scan: image import | ✅ | ✅ | ✅ | — |
+| Scan: live camera | ✅ | — | — | ✅ |
+| **Auto Join network** | ✅ | — | ✅ | — |
+| Offline, no telemetry | ✅ | ✅ | ✅ | ✅ |
+| Install size | ~5 MB | ~70 MB | tiny | ~9 MB |
 
 Bug reports and ideas welcome — see [SUPPORT.md](SUPPORT.md) for quick
 answers and [CHANGELOG.md](CHANGELOG.md) for what changed.
