@@ -6,6 +6,22 @@ file. Per-app history lives in `mac/CHANGELOG.md` and
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions are date-based (`YYYY.M.D`).
 
+## [2027.1.2] — tag `v2027.1.2` — **Android hotfix: emoji SSIDs in the QR**
+
+> ⚠️ The Android 2027.1.1 APK renders QR codes whose emoji network name is
+> destroyed: scanning it gives an SSID made of literal `?` characters.
+> Download 2027.1.2 instead.
+
+### Fixed
+- **Android: WIFI QR payloads now encode as UTF-8** — ZXing's `QRCodeWriter`
+  defaults to ISO-8859-1, so every emoji in the SSID became a literal `?`
+  when the QR was rendered (8 emojis in, 8 question marks out on the phone
+  that scans it). The encode hints now pin `CHARACTER_SET = UTF-8`, and a
+  new pure-JVM `QrCodesTest` round-trips the rendered QR matrix back through
+  a ZXing decode — emoji SSID, curated/themed combinations, and ASCII all
+  prove byte-identical. Found by installing the release APK on a device and
+  decoding the on-screen QR.
+
 ## [2027.1.1] — tag `v2027.1.1`
 
 ### Added

@@ -13,8 +13,8 @@ android {
         applicationId = "com.dparksports.emojiwifi"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "2027.1.1"
+        versionCode = 2
+        versionName = "2027.1.2"
     }
 
     buildTypes {
